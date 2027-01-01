@@ -6,6 +6,7 @@ import math
 from .config import BEAMS, Config, Geometry
 from .drive import STOP, Twist, wrap
 from .sensor_link import STATUS_FAULT, STATUS_VALID, SensorSnapshot
+from .settings import Settings
 
 BEAM_HALF_FOV = math.radians(5.5)
 RETREAT_COS = math.cos(math.radians(120))
@@ -35,6 +36,7 @@ def free_travel(angle: float, center: float, hull: float) -> float | None:
 class SafetyFilter:
     def __init__(self, cfg: Config):
         self.cfg = cfg
+        self.settings = Settings(cfg.limits)
 
     def apply(self, cmd: Twist, sensors: SensorSnapshot | None, now: float) -> tuple[Twist, list[str]]:
         """Renvoie la consigne autorisée et les raisons d'une éventuelle réduction."""
@@ -69,7 +71,7 @@ class SafetyFilter:
                 travel = free_travel(wrap(angle - heading), center, geo.hull_radius)
                 if travel is None:
                     continue
-                cap = math.sqrt(2 * lim.brake * max(0.0, travel - lim.stop_distance))
+                cap = math.sqrt(2 * self.settings.brake * max(0.0, travel - self.settings.stop_distance))
                 if cap < allowed:
                     allowed = cap
                     if "obstacle" not in reasons:

@@ -9,7 +9,7 @@ import threading
 import time
 from collections import deque
 
-from .config import Config
+from .config import Config, Limits
 from .drive import STOP, Drive, Twist, saturate
 from .explore import Explorer
 from .gyro import Gyro
@@ -17,6 +17,7 @@ from .mapping import Mapper
 from .navigate import Navigator
 from .safety import SafetyFilter
 from .sensor_link import SensorLink
+from .settings import Settings
 from .slam import RES, SIZE, compose
 
 log = logging.getLogger(__name__)
@@ -45,8 +46,7 @@ class Refused(Exception):
     """Commande refusée dans l'état actuel."""
 
 
-def ramp(current: Twist, target: Twist, cfg: Config, dt: float) -> Twist:
-    lim = cfg.limits
+def ramp(current: Twist, target: Twist, lim: Settings | Limits, dt: float) -> Twist:
     dx, dy = target.vx - current.vx, target.vy - current.vy
     step, norm = lim.accel_linear * dt, math.hypot(dx, dy)
     k = min(1.0, step / norm) if norm > 0 else 0.0
@@ -63,6 +63,8 @@ class Controller:
         self.mapper = Mapper(cfg)
         self.navigator = Navigator(cfg)
         self.gyro = Gyro()
+        self.settings = Settings(cfg.limits)
+        self.settings_version = 0
         self.mode = "idle"
         self.estop = False
         self.fault: str | None = None
@@ -100,6 +102,16 @@ class Controller:
                 self._enter("goto")
             self.navigator.start((x, y))
             self.mapper.set_goal(self.navigator.goal_id, (x, y))
+
+    def configure(self, changes: dict | None) -> None:
+        """Applique des réglages, même en marche ; None remet les valeurs par défaut."""
+        with self._lock:
+            self.settings = Settings(self.cfg.limits) if changes is None else self.settings.changed(changes)
+            self.settings_version += 1
+            log.info("réglages : %s", "par défaut" if changes is None else changes)
+            for part in (self.safety, self.explorer, self.navigator, self.mapper):
+                part.settings = self.settings
+            self.mapper.replan()  # le trajet en cours dépend des réglages
 
     def reset_map(self) -> None:
         """Oublie la carte ; la position actuelle devient l'origine."""
@@ -231,7 +243,7 @@ class Controller:
                                               self.drive.effort, now)
         if fresh and sensors.gyro_ok and not self.gyro.calibrated and now < self._still_until:
             target = STOP  # partir sans le zéro du gyromètre décalerait toute la carte
-        wanted = saturate(ramp(self.command, target, self.cfg, dt),
+        wanted = saturate(ramp(self.command, target, self.settings, dt),
                           self.cfg.geometry, self.cfg.limits.max_wheel)
         # La sécurité passe après la rampe : ses arrêts sont immédiats.
         self.command, self.reasons = self.safety.apply(wanted, sensors, now)
@@ -298,7 +310,9 @@ class Controller:
             "explore_state": self.explorer.state if self.mode == "explore" else None,
             "pose": dict(zip(("x", "y", "heading"), compose(self.mapper.correction, (d.x, d.y, d.heading)))),
             "map_version": self.mapper.version,
-            "nav": {"state": n.state, "message": n.message, "goal": n.goal, "path": n.path, "remaining": n.remaining},
+            "nav": {"state": n.state, "message": n.message, "goal": n.goal, "path": n.path, "remaining": n.remaining,
+                    "algorithm": n.algorithm, "trips": list(n.trips)},
+            "settings_version": self.settings_version,
             "motors_ready": d.ready,
             "command": vars(self.command),
             "measured": vars(d.measured),

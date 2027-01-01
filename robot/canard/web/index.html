@@ -46,6 +46,36 @@ figcaption{font-size:13px;color:var(--muted);margin-top:3px}
 .hint{font-size:13px;color:var(--muted);text-align:center;margin:10px 0 0}
 dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0;font-variant-numeric:tabular-nums}
 dt{color:var(--muted)}dd{margin:0;text-align:right}
+#tab{border:1px solid var(--line);border-radius:8px}
+#tab[aria-pressed=true]{background:var(--accent);color:var(--on)}
+#settings{display:block;columns:2 420px;column-gap:14px}
+#settings section{break-inside:avoid;margin-bottom:14px}
+#settings .wide{column-span:all}
+#settings h2{color:var(--ink);font-size:15px;margin:0}
+.about{margin:2px 0 8px;font-size:13px;color:var(--muted)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.name{display:flex;align-items:center;gap:6px}
+.row.changed .name{font-weight:650}
+.q{flex:none;width:20px;height:20px;padding:0;border:1px solid var(--muted);border-radius:50%;font-size:12px;line-height:1;color:var(--muted);cursor:help}
+.q:hover,.q:focus-visible{background:var(--accent);border-color:var(--accent);color:var(--on)}
+.value{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted)}
+.value input{width:76px;font:inherit;font-size:15px;text-align:right;padding:4px 6px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px}
+.value span{width:38px}
+.row input[type=range]{grid-column:1/-1;width:100%;margin:4px 0;accent-color:var(--accent)}
+.undo{padding:3px 8px;border:1px solid var(--line);border-radius:6px;font-size:13px}
+.undo.off{visibility:hidden}
+.choice{display:block}
+.option{display:flex;align-items:center;gap:8px;padding:5px 0}
+.option input{accent-color:var(--accent);width:17px;height:17px;margin:0}
+.tools{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.tools p{flex:1 1 300px;margin:0;font-size:13px;color:var(--muted)}
+.tools button{border:1px solid var(--line);border-radius:8px}
+#problem{flex:1 1 100%;color:var(--bad);font-weight:600}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:4px 0 4px 10px;font-weight:400}th{color:var(--muted);font-size:13px}
+th:first-child,td:first-child{text-align:left;padding-left:0}
+#tip{position:fixed;z-index:3;max-width:min(340px,calc(100vw - 16px));padding:9px 12px;border-radius:8px;background:var(--ink);color:var(--bg);font-size:13.5px;pointer-events:none}
+#tip small{display:block;margin-top:5px;opacity:.8}
 </style>
 </head>
 <body>
@@ -54,10 +84,11 @@ dt{color:var(--muted)}dd{margin:0;text-align:right}
   <div class="modes" role="group" aria-label="Mode">
     <button data-mode="idle">Repos</button><button data-mode="teleop">Pilotage</button><button data-mode="explore">Exploration</button>
   </div>
+  <button id="tab" aria-pressed="false" data-help="Ouvre ou ferme les réglages : vitesses, trajets, sécurité. Le robot continue ce qu'il fait.">Réglages</button>
   <button id="stop">ARRÊT D'URGENCE</button>
 </header>
 <div id="alert" role="status" hidden></div>
-<main>
+<main id="drive">
   <div class="col">
     <section><h2>Carte : cliquer pour y envoyer le robot</h2>
       <canvas id="map" width="1200" height="800" role="img" aria-label="Carte construite par le robot"></canvas>
@@ -79,13 +110,22 @@ dt{color:var(--muted)}dd{margin:0;text-align:right}
     <section><h2>État</h2><dl id="state"></dl></section>
   </div>
 </main>
+<main id="settings" hidden>
+  <section class="wide"><div class="tools">
+    <p>Un changement s'applique aussitôt, même en marche. Les valeurs par défaut sont celles de la campagne d'essais ; elles reviennent à chaque redémarrage du programme du robot.</p>
+    <button id="defaults" data-help="Remet tous les réglages de cette page à leur valeur de la campagne d'essais.">Tout remettre par défaut</button>
+    <div id="problem" role="alert" hidden></div></div></section>
+  <section id="tripbox"><div class="name"><h2>Derniers trajets</h2><button class="q" aria-label="Aide : derniers trajets" data-help="Les 8 derniers trajets terminés, du plus récent au plus ancien. Pour comparer deux réglages, refaire le même trajet avec chacun. La durée compte la rotation de départ, pas le calcul du chemin. « Mixte » : l'algorithme a changé en route.">?</button></div>
+    <p class="about" id="notrip">Aucun pour l'instant : cliquer sur la carte pour en lancer un.</p>
+    <table id="trips" hidden><thead><tr><th>Algorithme</th><th>Distance</th><th>Durée</th><th>Moyenne</th><th>Résultat</th></tr></thead><tbody></tbody></table></section>
+</main>
+<div id="tip" role="tooltip" hidden></div>
 <script>
 const $ = (s) => document.querySelector(s), $$ = (s) => document.querySelectorAll(s);
-let ws, pending = false, tele = null, info = {max_linear: .46, max_angular: 4.4};
+let ws, pending = false, tele = null;
 const send = (m) => ws?.readyState === 1 && ws.send(JSON.stringify(m));
 
 fetch('/api/info').then(r => r.json()).then(i => {
-  info = i;
   for (const n of i.cameras) {
     const f = document.createElement('figure'), img = new Image(), c = document.createElement('figcaption');
     img.alt = 'Caméra ' + n; img.src = `/camera/${n}/stream`; c.id = 'cap-' + n;
@@ -96,7 +136,7 @@ fetch('/api/info').then(r => r.json()).then(i => {
 function connect() {
   ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws`);
   ws.onmessage = (e) => { const m = JSON.parse(e.data); if (m.type === 'telemetry') { tele = m; if (!pending) { pending = true; setTimeout(() => { pending = false; if (tele) render(); }, 100); } } };
-  ws.onclose = () => { tele = null; $('#link').textContent = 'déconnecté, nouvelle tentative…'; setTimeout(connect, 1000); };
+  ws.onclose = () => { tele = null; version = null; $('#link').textContent = 'déconnecté, nouvelle tentative…'; setTimeout(connect, 1000); };
 }
 connect();
 
@@ -123,6 +163,7 @@ $$('[data-turn]').forEach(b => {
 // event.code = position physique : KeyW, KeyA et KeyQ sont Z, Q et A sur un clavier AZERTY.
 addEventListener('keydown', (e) => {
   if (e.code === 'Space') { e.preventDefault(); send({type: 'estop'}); }
+  if (e.target.matches?.('input')) return; // les flèches y changent la valeur
   if (e.code.startsWith('Arrow')) e.preventDefault(); // sinon la page défile
   keys.add(e.code);
 });
@@ -135,7 +176,7 @@ setInterval(() => {
   const w = Math.max(-1, Math.min(1, turn + k('KeyA') + k('ArrowLeft') - k('KeyD') - k('ArrowRight'))), n = Math.hypot(x, y); if (n > 1) { x /= n; y /= n; }
   const active = !!(x || y || w);
   if (tele?.mode === 'teleop' && (active || moving))
-    send({type: 'cmd_vel', vx: x * info.max_linear, vy: y * info.max_linear, wz: w * info.max_angular * .5});
+    send({type: 'cmd_vel', vx: x * values.teleop_speed, vy: y * values.teleop_speed, wz: w * values.teleop_turn});
   moving = active;
 }, 50);
 
@@ -185,7 +226,7 @@ function drawMap() {
   g.fillStyle = css('--on'); g.beginPath(); g.moveTo(r * .8, 0); g.lineTo(-r * .4, r * .5); g.lineTo(-r * .4, -r * .5); g.fill(); g.restore();
   const state = {planning: 'Calcul du trajet…', turn: 'Le robot se tourne vers le trajet', drive: 'En route', 'touch-up': 'Derniers centimètres', backoff: "Recul devant un obstacle", arrived: 'Arrivé'}[n.state];
   $('#nav').textContent = n.state === 'failed' ? 'Trajet impossible : ' + n.message
-    : state ? state + (n.remaining > 0 ? ` · reste ${n.remaining.toFixed(1).replace('.', ',')} m` : '') : 'Aucune destination';
+    : state ? state + (n.algorithm && n.state === 'drive' ? ` (${ALGORITHMS[n.algorithm]})` : '') + (n.remaining > 0 ? ` · reste ${n.remaining.toFixed(1).replace('.', ',')} m` : '') : 'Aucune destination';
 }
 $('#map').onclick = (e) => {
   if (!view) return;
@@ -193,6 +234,110 @@ $('#map').onclick = (e) => {
   send({type: 'goto', x: view.x + (e.clientX - r.left) * k / view.S, y: view.y - (e.clientY - r.top) * k / view.S});
 };
 $('#mapreset').onclick = () => confirm('Effacer la carte ? La position actuelle deviendra la nouvelle origine.') && send({type: 'map_reset'});
+
+// --- Réglages : le robot décrit chaque réglage (bornes, défaut, aide), la page ne fait que les afficher ---
+const ALGORITHMS = {pursuit: 'poursuite', qp: 'QP'}, values = {teleop_speed: .46, teleop_turn: 2.2};
+let version = null, fetching = false, rows = null;
+const make = (tag, props = {}, ...children) => { const e = Object.assign(document.createElement(tag), props); e.append(...children); return e; };
+const explain = (e, help, note = '') => { e.dataset.help = help; e.dataset.note = note; return e; };
+const question = (label, help, note) => explain(make('button', {className: 'q', type: 'button', textContent: '?', ariaLabel: 'Aide : ' + label}), help, note);
+const french = (v) => String(+(+v).toFixed(3)).replace('.', ',');
+
+async function loadSettings() {
+  if (fetching) return;
+  fetching = true;
+  try {
+    const r = await fetch('/api/settings'); if (!r.ok) return;
+    const s = await r.json();
+    rows ??= buildSettings(s.groups);
+    for (const g of s.groups) for (const i of g.items) { values[i.key] = i.value; rows[i.key](i.value); }
+    $$('[data-algorithm]').forEach(e => e.hidden = e.dataset.algorithm !== values.algorithm);
+    version = s.version;
+  } catch {} finally { fetching = false; }
+}
+async function change(changes, kind = 'settings') {
+  let problem = '';
+  try {
+    const r = await fetch('/api/' + kind, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(changes)});
+    if (!r.ok) problem = 'Réglage refusé. ' + (await r.json()).error;
+  } catch { problem = 'Réglage non transmis : le robot ne répond pas.'; }
+  $('#problem').textContent = problem; $('#problem').hidden = !problem;
+  await loadSettings();
+}
+function buildSettings(groups) {
+  const update = {};
+  for (const g of groups) {
+    const box = make('section', {}, make('h2', {textContent: g.title}), make('p', {className: 'about', textContent: g.help}));
+    if (g.algorithm) box.dataset.algorithm = g.algorithm;
+    for (const i of g.items) box.append(i.options ? choiceRow(i, update) : numberRow(i, update));
+    $('#settings').insertBefore(box, $('#tripbox'));
+  }
+  return update;
+}
+function numberRow(i, update) {
+  const range = {min: i.min, max: i.max, step: i.step}, id = 'set-' + i.key, standard = `${french(i.default)} ${i.unit}`;
+  const note = `Par défaut : ${standard}. De ${french(i.min)} à ${french(i.max)}.`;
+  const slider = make('input', {type: 'range', ...range, ariaLabel: i.label}), box = make('input', {type: 'number', id, ...range});
+  const undo = explain(make('button', {className: 'undo', type: 'button', textContent: '↺', ariaLabel: 'Valeur par défaut : ' + i.label}), 'Revient à la valeur par défaut : ' + standard);
+  const label = explain(make('label', {htmlFor: id, textContent: i.label}), i.help, note);
+  const row = make('div', {className: 'row'}, make('div', {className: 'name'}, label, question(i.label, i.help, note)),
+    make('div', {className: 'value'}, box, make('span', {textContent: i.unit}), undo), slider);
+  slider.oninput = () => box.value = slider.value;
+  slider.onchange = () => change({[i.key]: +slider.value});
+  box.onchange = () => box.value === '' ? loadSettings() : change({[i.key]: +box.value});
+  undo.onclick = () => change({[i.key]: i.default});
+  update[i.key] = (value) => {
+    if (!slider.matches(':active')) { slider.value = value; box.value = +value.toFixed(4); }
+    const changed = Math.abs(value - i.default) > 1e-9;
+    row.classList.toggle('changed', changed); undo.classList.toggle('off', !changed);
+  };
+  return row;
+}
+function choiceRow(i, update) {
+  const note = `Par défaut : ${i.options.find(o => o.value === i.default).label}.`;
+  const title = explain(make('span', {textContent: i.label}), i.help, note);
+  const row = make('div', {className: 'row choice', role: 'radiogroup', ariaLabel: i.label}, make('div', {className: 'name'}, title, question(i.label, i.help, note)));
+  const inputs = i.options.map(o => {
+    const input = make('input', {type: 'radio', name: i.key, value: o.value, id: `set-${i.key}-${o.value}`, onchange: () => change({[i.key]: o.value})});
+    row.append(make('div', {className: 'option'}, input, explain(make('label', {htmlFor: input.id, textContent: o.label}), o.help), question(o.label, o.help)));
+    return input;
+  });
+  update[i.key] = (value) => { inputs.forEach(e => e.checked = e.value === value); row.classList.toggle('changed', value !== i.default); };
+  return row;
+}
+$('#defaults').onclick = () => change({}, 'settings_reset');
+$('#tab').onclick = () => {
+  const open = $('#settings').hidden;
+  $('#settings').hidden = !open; $('#drive').hidden = open; $('#tab').setAttribute('aria-pressed', open); scrollTo(0, 0);
+};
+let shownTrips = '';
+function trips() {
+  const list = [...tele.nav.trips].reverse(), key = JSON.stringify(list), f = (v, d) => v.toFixed(d).replace('.', ',');
+  if (key === shownTrips) return;
+  shownTrips = key; $('#trips').hidden = !list.length; $('#notrip').hidden = !!list.length;
+  $('#trips tbody').replaceChildren(...list.map(t => make('tr', {}, ...[
+    t.algorithms.length > 1 ? 'mixte' : ALGORITHMS[t.algorithms[0]], f(t.distance, 2) + ' m', f(t.duration, 1) + ' s',
+    f(t.duration > 0 ? t.distance / t.duration : 0, 2) + ' m/s', t.state === 'arrived' ? 'arrivé' : 'abandon',
+  ].map(x => make('td', {textContent: x})))));
+}
+
+// Infobulles : au survol, au clavier et au toucher, sur tout élément qui porte data-help.
+const tip = $('#tip'); let tipFor = null;
+function showTip(e) {
+  tipFor?.removeAttribute('aria-describedby'); tipFor = e; tip.hidden = !e;
+  if (!e) return;
+  tip.replaceChildren(e.dataset.help); if (e.dataset.note) tip.append(make('small', {textContent: e.dataset.note}));
+  e.setAttribute('aria-describedby', 'tip');
+  const r = e.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight;
+  tip.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2)) + 'px';
+  tip.style.top = (r.bottom + 8 + h > innerHeight ? Math.max(8, r.top - h - 8) : r.bottom + 8) + 'px';
+}
+const helped = (e) => e.target.closest?.('[data-help]') ?? null;
+addEventListener('pointerover', (e) => { const h = helped(e); if (e.pointerType === 'mouse' && h !== tipFor) showTip(h); });
+addEventListener('focusin', (e) => showTip(e.target.matches(':focus-visible') ? helped(e) : null));
+addEventListener('click', (e) => { const h = helped(e); showTip(h?.classList.contains('q') ? h : null); });
+addEventListener('keydown', (e) => e.code === 'Escape' && showTip(null));
+addEventListener('scroll', () => showTip(null), {passive: true});
 
 // --- Affichage ---
 const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
@@ -247,6 +392,8 @@ function render() {
     const a = document.createElement('dt'), b = document.createElement('dd');
     a.textContent = k; b.textContent = x; return [a, b];
   }));
+  if (t.settings_version !== version) loadSettings();
+  trips();
   radar();
   drawMap();
 }

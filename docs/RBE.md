@@ -3,12 +3,13 @@
 | | |
 |---|---|
 | Système | Robot mobile d'intérieur holonome « Canard » |
-| Version | 0.5, à valider |
-| Date | 2026-12-31 |
+| Version | 0.6, à valider |
+| Date | 2027-01-01 |
 | Évolutions 0.2 | moteurs XL-330 au lieu de XL-320 ; deux batteries LiPo, 6 h d'autonomie ; pilotage aux flèches du clavier ; critères précisés pour la campagne |
 | Évolutions 0.3 | rotation et translation latérale au clavier (ZQSD, A, E) ; carte construite par SLAM à partir des 8 télémètres ; destination donnée par un clic sur la carte |
 | Évolutions 0.4 | roues de 40 mm de rayon au lieu de 29 ; centrale inertielle, pour que la carte ne se décale plus ; télémètres TMF8820 d'une portée de 4 m au moins en intérieur ; vitesses portées au maximum des moteurs ; capteurs de sol remontés à 60 mm et inclinés à 52° en conséquence, et tournés de 30° pour voir le coin des trous |
 | Évolutions 0.5 | mécanique complète : allure de canard cyberpunk, cou et bec motorisés (4 XL-330 de plus), plans de fabrication (§ 2.2 et 3.6) |
+| Évolutions 0.6 | page de réglages (IHM-010) ; second algorithme de trajectoire, par programmation quadratique (CTL-015) |
 | Périmètre | Robot complet : mécanique, carte capteurs, logiciel embarqué, simulateur de validation |
 
 ## 1. Objet et conventions
@@ -189,6 +190,7 @@ Ordre de montage, taille de la mousse et peinture : [notice de fabrication](../m
 | CTL-011 | Le robot doit parcourir le trajet le plus vite possible, dans la limite de la vitesse sûre. | 0,40 m/s atteints ; durée ≤ 1,25 fois le temps idéal (plus court chemin à 0,46 m/s et rotation initiale à 4,4 rad/s) | B (critère : D) | S, E |
 | CTL-012 | Le robot doit recalculer son trajet si un obstacle ou un trou inconnu le coupe, et renoncer en l'expliquant si le point est inaccessible. | Fosse inconnue contournée sans chute ; abandon avec un message ; arrêt immédiat par changement de mode ou arrêt d'urgence | S | T, S, E |
 | CTL-014 | La carte ne doit pas se décaler, y compris au passage du pilotage à l'exploration et pendant les rotations rapides. | 50 s de pilotage avec rotations jusqu'à 4,4 rad/s, puis 2 min 30 d'exploration : rotation de la carte ≤ 3° pendant l'exploration ; depuis le départ, cap ≤ 6° et position ≤ 0,15 m à tout instant | B (critère : D) | T, S, E |
+| CTL-015 | Le robot doit proposer deux algorithmes de génération de trajectoire, la poursuite et la programmation quadratique (QP), que l'on peut changer sans redémarrer. | Poursuite par défaut ; but atteint avec les deux ; trajectoire QP dans la zone libre et dans les limites des moteurs ; poursuite en secours si le calcul échoue | B (critère : D) | T, E |
 | ~~CTL-013~~ | *Supprimée en 0.4 : étalonnage des roues rendu inutile par la centrale inertielle (PER-011).* | – | – | – |
 | ~~CTL-007~~ | *Supprimée en 0.2 : le codeur du XL-330 couvre 360°, il n'y a plus de zone aveugle.* | – | – | – |
 
@@ -205,6 +207,7 @@ Ordre de montage, taille de la mousse et peinture : [notice de fabrication](../m
 | IHM-007 | La page de pilotage doit permettre de conduire le robot au clavier : avancer, reculer, tourner sur place et se décaler. | Z, S ou ↑, ↓ : avancer, reculer ; Q, D ou ←, → : tourner sur place à gauche, à droite ; A, E : translation latérale à gauche, à droite ; arrêt au relâchement | B | S, E |
 | IHM-008 | La page doit afficher la carte construite par le robot, avec sa position, les obstacles et les trous. | Carte mise à jour en marche | B | T, S |
 | IHM-009 | Un clic sur la carte doit envoyer le robot vers ce point ; le trajet prévu doit être affiché. | 5 clics suivis d'une arrivée sur 5, d'une pièce à l'autre | B | T, S, E |
+| IHM-010 | La page doit permettre de régler en marche les vitesses maximales de chaque phase, l'algorithme de trajectoire et ses paramètres, avec une infobulle d'explication par réglage. | Valeurs par défaut identiques à celles de la campagne ; valeur hors bornes refusée ; aucun réglage ne relâche une limite de sécurité | B (critère : D) | T, I |
 
 ### 3.5 Énergie
 
@@ -340,9 +343,11 @@ Les valeurs entre parenthèses sont calculées sur la maquette ([contrôles](../
 | CTL-004, SAF-014 | `robot/canard/explore.py` |
 | CTL-008, CTL-014 | `robot/canard/slam.py`, `robot/canard/mapping.py` |
 | CTL-009 à 012, SAF-014 | `robot/canard/navigate.py` |
+| CTL-015 | `robot/canard/trajectory.py`, `robot/canard/qp.py` |
 | PER-009, PER-010 | `robot/canard/cameras.py` |
 | IHM-001 à 006 | `robot/canard/server.py` |
-| IHM-002, IHM-007 à 009 | `robot/canard/web/index.html` |
+| IHM-002, IHM-007 à 010 | `robot/canard/web/index.html` |
+| IHM-010 | `robot/canard/settings.py` |
 | ENE-005 | `firmware/src/main.c` |
 | MEC-001 à 005, MEC-007, MEC-010 | `mecanique/pieces.py`, `mecanique/verifier.py` |
 | MEC-006, MEC-011 à 013 | `mecanique/` : plans, gabarits, rendus |

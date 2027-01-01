@@ -3,30 +3,29 @@ from __future__ import annotations
 
 import heapq
 import math
+from collections import deque
 from dataclasses import dataclass, field
 
 import numpy as np
 
 from .config import Config
 from .drive import Twist, wrap
-from .explore import BACKOFF_SPEED, BACKOFF_TIME, BLOCKED_EFFORT, BLOCKED_TIME
+from .explore import BACKOFF_TIME, BLOCKED_EFFORT, BLOCKED_TIME
 from .sensor_link import SensorSnapshot
+from .settings import PURSUIT, QP, Settings
 from .slam import CLIFF_RADIUS, HOLE, RES, SIZE, UNKNOWN, WALL, Pose, bounds, cell, center, dilate
+from .trajectory import Trajectory
 
 Point = tuple[float, float]
 
-CLEARANCE = 0.165  # m, distance minimale entre le centre du robot et un obstacle
 HOLE_CLEARANCE = CLIFF_RADIUS + 0.035  # m ; plus près, les capteurs de sol le verraient et feraient reculer
 GOAL_SEARCH = 0.30  # m, un but trop près d'un obstacle est déplacé d'autant au plus
-UNKNOWN_COST = 4.0  # une zone inconnue est permise, mais un détour connu lui est préféré
 EDGE_COST = 2.5  # libre, mais au ras de l'inconnu : quelques cases isolées ne font pas un passage
 GAP_COST, GAP_NEAR = 25.0, 1.0  # facteur, m : près d'un mur connu, l'inconnu est sans doute la suite du mur
-HOLE_NEAR, HOLE_COST, HOLE_SPEED = 0.35, 3.0, 0.15  # m, facteur, m/s : un trou n'est connu que là où un capteur l'a vu
-LOOKAHEAD = 0.20
-TURN_FIRST = math.radians(50)  # au-delà de cet écart de cap, tourner sur place
-TURN_DONE = math.radians(12)
-ARRIVED = 0.04
-TOUCH_UP, TOUCH_UP_SPEED, TOUCH_UP_TIME = 0.10, 0.04, 4.0  # m, m/s, s au plus : si près du but, se décaler sans se retourner
+HOLE_NEAR, HOLE_COST = 0.35, 3.0  # m, facteur : un trou n'est connu que là où un capteur l'a vu
+ARRIVED = 0.04  # m
+QP_LEAD = 0.08  # s, retard des moteurs compensé en lisant la trajectoire un peu plus loin
+TOUCH_UP, TOUCH_UP_TIME = 0.10, 4.0  # m, s au plus : si près du but, se décaler sans se retourner
 HOLE_BACKOFF = 0.5  # s de recul après avoir cessé de voir un trou ; plus loin, on toucherait l'autre bord d'un passage étroit
 STALL_TIME = 1.5  # s sans avancer avant de chercher un autre trajet
 BUDGET = 3.0, 6.0  # abandon après 3 fois la longueur du premier trajet, plus 6 m
@@ -42,18 +41,18 @@ class Unreachable(Exception):
 class CostMap:
     """Coût de passage par case, autour de la zone connue ; infini = interdit."""
 
-    def __init__(self, grid: np.ndarray, start: Point, goal: Point):
+    def __init__(self, grid: np.ndarray, start: Point, goal: Point, settings: Settings = Settings()):
         i0, i1, j0, j1 = bounds(grid, start, goal, margin=20)
         g = grid[i0:i1, j0:j1]
         solid = (g == WALL) | (g == HOLE)
-        cost = np.where(g == UNKNOWN, UNKNOWN_COST, 1.0)
+        cost = np.where(g == UNKNOWN, settings.unknown_cost, 1.0)
         doubtful = dilate(g == WALL, GAP_NEAR / RES)
         cost[doubtful & dilate(g == UNKNOWN, 1.0)] = EDGE_COST
         cost[doubtful & (g == UNKNOWN)] = GAP_COST
         for radius, factor in ((7.0, 1.3), (5.0, 1.6)):  # préférer le large, sans l'imposer
             cost[dilate(solid, radius)] *= factor
         cost[dilate(g == HOLE, HOLE_NEAR / RES)] *= HOLE_COST
-        cost[dilate(solid, CLEARANCE / RES) | dilate(g == HOLE, HOLE_CLEARANCE / RES)] = np.inf
+        cost[dilate(solid, settings.clearance / RES) | dilate(g == HOLE, HOLE_CLEARANCE / RES)] = np.inf
         # Bord de la grille : on ne sort pas de la carte.
         cost[0], cost[-1], cost[:, 0], cost[:, -1] = np.inf, np.inf, np.inf, np.inf
         # Le robot peut être plus près d'un obstacle que permis : il doit pouvoir en sortir.
@@ -152,13 +151,14 @@ class Route:
     points: tuple[Point, ...] = ()
     error: str | None = None
     holes: np.ndarray | None = field(default=None, compare=False, repr=False)  # centres des cases « trou », (n, 2)
+    trajectory: Trajectory | None = field(default=None, compare=False, repr=False)  # avec l'algorithme QP
 
 
 def length(points) -> float:
     return sum(math.dist(a, b) for a, b in zip(points, points[1:]))
 
 
-def follow(points, position: Point) -> tuple[Point, float, list[Point]]:
+def follow(points, position: Point, ahead: float) -> tuple[Point, float, list[Point]]:
     """Point visé, distance restante et reste du trajet."""
     best = (math.inf, 0, points[0])
     for k, (a, b) in enumerate(zip(points, points[1:])):
@@ -170,7 +170,7 @@ def follow(points, position: Point) -> tuple[Point, float, list[Point]]:
         if d <= best[0]:
             best = d, k, p
     rest = [best[2], *points[best[1] + 1:]]
-    ahead, target = LOOKAHEAD, rest[-1]
+    target = rest[-1]
     for a, b in zip(rest, rest[1:]):
         d = math.dist(a, b)
         if d >= ahead and d > 0:
@@ -185,7 +185,9 @@ class Navigator:
 
     def __init__(self, cfg: Config):
         self._cfg = cfg
+        self.settings = Settings(cfg.limits)
         self.goal_id = 0
+        self.trips: deque[dict] = deque(maxlen=8)  # derniers trajets, du plus ancien au plus récent
         self.reset()
 
     def reset(self) -> None:
@@ -203,6 +205,9 @@ class Navigator:
         self._retries, self._closest = 0, math.inf
         self._budget = math.inf  # m
         self._last: Point | None = None
+        self._started: float | None = None
+        self._now = self._travelled = 0.0
+        self._algorithms: set[str] = set()
 
     def start(self, goal: Point) -> None:
         self.reset()
@@ -223,7 +228,18 @@ class Navigator:
         if self._retries > MAX_RETRIES:
             self._stop("failed", "passage impossible, trajet abandonné")
 
+    @property
+    def algorithm(self) -> str | None:
+        """Algorithme réellement suivi : la poursuite remplace le QP quand son calcul échoue."""
+        if self._route is None or not self._route.points:
+            return None
+        return QP if self._route.trajectory else PURSUIT
+
     def _stop(self, state: str, message: str | None = None) -> None:
+        if self._started is not None:
+            self.trips.append({"algorithms": sorted(self._algorithms), "state": state, "distance": self._travelled,
+                               "duration": self._now - self._started})
+            self._started = None
         self.state, self.message, self.path, self.remaining = state, message, [], 0.0
 
     def _back_off(self, danger: float, now: float, duration: float = BACKOFF_TIME) -> None:
@@ -235,7 +251,7 @@ class Navigator:
         """`applied` : consigne autorisée au cycle précédent ; `bump` signale un choc."""
         if not self.active:
             return Twist()
-        heading, lim = pose[2], self._cfg.limits
+        heading, cfg, self._now = pose[2], self.settings, now
         if s.cliffs:
             hits = [a for i, a in enumerate(self._cfg.geometry.cliff_angles) if s.cliffs >> i & 1]
             cx, cy = sum(map(math.cos, hits)), sum(map(math.sin, hits))
@@ -254,7 +270,7 @@ class Navigator:
         if self.state == "backoff":  # seul mouvement sans la tête en avant
             if now < self._until:
                 away = wrap(self._away - heading)
-                return Twist(BACKOFF_SPEED * math.cos(away), BACKOFF_SPEED * math.sin(away))
+                return Twist(cfg.backoff_speed * math.cos(away), cfg.backoff_speed * math.sin(away))
             if route and route.goal_id == self.goal_id and route.error:  # conclu pendant le recul : rien d'autre à attendre
                 self._stop("failed", route.error)
                 return Twist()
@@ -275,13 +291,17 @@ class Navigator:
         self._route = route
         if self._budget == math.inf:
             self._budget = BUDGET[0] * length(route.points) + BUDGET[1]
-        self._budget -= math.dist(pose[:2], self._last or pose[:2])
+        if self._started is None:
+            self._started = now
+        self._algorithms.add(self.algorithm)
+        moved = math.dist(pose[:2], self._last or pose[:2])
+        self._budget, self._travelled = self._budget - moved, self._travelled + moved
         self._last = pose[:2]
         if self._budget < 0:  # à travers l'inconnu, on peut chercher longtemps un passage qui n'existe pas
             self._stop("failed", "aucun passage trouvé, trajet abandonné")
             return Twist()
 
-        target, self.remaining, self.path = follow(route.points, pose[:2])
+        target, self.remaining, self.path = follow(route.points, pose[:2], cfg.lookahead)
         to_goal = math.dist(pose[:2], route.points[-1])
         if self.state == "touch-up" and to_goal >= TOUCH_UP:
             self.state = "turn"
@@ -289,19 +309,26 @@ class Navigator:
             self._stop("arrived")
             return Twist()
         error = wrap(math.atan2(target[1] - pose[1], target[0] - pose[0]) - heading)
-        if to_goal < TOUCH_UP and (abs(error) > TURN_FIRST or self.state == "touch-up"):
+        curvature, planned = 0.0, None
+        # Les derniers centimètres visent le but lui-même, quel que soit l'algorithme.
+        if route.trajectory and to_goal >= TOUCH_UP and self.remaining > 0.01:
+            s, side = route.trajectory.project(*pose[:2])
+            course, curvature, planned = route.trajectory.at(s + QP_LEAD * applied.linear)
+            error = wrap(course - math.atan(cfg.qp_pull * side) - heading)
+        turn_first = math.radians(cfg.turn_first)
+        if to_goal < TOUCH_UP and (abs(error) > turn_first or self.state == "touch-up"):
             if self.state != "touch-up" and applied.linear > 0.01:
                 return Twist()  # finir de freiner avant de changer de direction
             if self.state != "touch-up":
                 self.state, self._until = "touch-up", now + TOUCH_UP_TIME
-            return Twist(TOUCH_UP_SPEED * math.cos(error), TOUCH_UP_SPEED * math.sin(error))
-        if abs(error) > TURN_FIRST:
+            return Twist(cfg.touch_up_speed * math.cos(error), cfg.touch_up_speed * math.sin(error))
+        if abs(error) > turn_first:
             self.state = "turn"
         if self.state == "turn":
-            if abs(error) > TURN_DONE:
+            if abs(error) > math.radians(cfg.turn_done):
                 self._still_since = None
                 # Aussi vite que le freinage le permet avant le cap voulu.
-                rate = min(lim.max_angular, max(0.35, min(4.0 * abs(error), math.sqrt(1.3 * lim.accel_angular * abs(error)))))
+                rate = min(cfg.turn_speed, max(0.35, min(4.0 * abs(error), math.sqrt(1.3 * cfg.accel_angular * abs(error)))))
                 return Twist(wz=math.copysign(rate, error))
             self.state = "drive"
 
@@ -314,9 +341,14 @@ class Navigator:
         else:
             self._still_since = None
         # Au plus vite : freiner seulement pour l'arrivée et les virages serrés.
-        speed = min(lim.max_linear, math.sqrt(2 * lim.brake_goal * max(0.0, self.remaining - ARRIVED + 0.01)) + 0.04,
-                    lim.max_linear * max(0.25, 1 - abs(error) / TURN_FIRST))
+        if planned is None:
+            brake = min(cfg.brake_goal, cfg.accel_linear)
+            speed = min(cfg.drive_speed, math.sqrt(2 * brake * max(0.0, self.remaining - ARRIVED + 0.01)) + 0.04,
+                        cfg.drive_speed * max(0.25, 1 - abs(error) / turn_first))
+            gain = cfg.pursuit_gain * min(1.0, to_goal / 0.15)  # tout près du but, sa direction change trop vite pour la suivre
+        else:
+            speed = min(cfg.drive_speed, planned) * max(0.25, math.cos(error))
+            gain = cfg.qp_gain
         if route.holes is not None and len(route.holes) and np.hypot(*(route.holes - pose[:2]).T).min() < HOLE_NEAR:
-            speed = min(speed, HOLE_SPEED)
-        gain = 4.0 * min(1.0, to_goal / 0.15)  # tout près du but, sa direction change trop vite pour la suivre
-        return Twist(speed, 0.0, max(-lim.max_angular, min(lim.max_angular, gain * error)))
+            speed = min(speed, cfg.hole_speed)
+        return Twist(speed, 0.0, max(-cfg.drive_turn, min(cfg.drive_turn, curvature * speed + gain * error)))

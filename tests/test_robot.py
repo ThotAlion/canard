@@ -22,6 +22,7 @@ from canard.drive import (STOP, Drive, Twist, body_twist, pulses_between, satura
                           wheel_speeds)
 from canard.explore import Explorer  # noqa: E402
 from canard.safety import SafetyFilter  # noqa: E402
+from canard.settings import GROUPS, ITEMS, Choice, Settings  # noqa: E402
 
 CFG = Config()
 GEO, LIM = CFG.geometry, CFG.limits
@@ -57,7 +58,7 @@ def test_limits_are_the_motor_maximum():  # MOB-004, MOB-005
 
 
 def test_ramp_limits_acceleration():  # MOB-008
-    t = ramp(STOP, Twist(.25, 0, 1.5), CFG, 0.02)
+    t = ramp(STOP, Twist(.25, 0, 1.5), LIM, 0.02)
     assert t.vx == pytest.approx(LIM.accel_linear * 0.02) and t.wz == pytest.approx(LIM.accel_angular * 0.02)
 
 
@@ -425,7 +426,7 @@ def test_navigator_slows_down_near_known_holes():  # CTL-012, SAF-001
         n = nav.Navigator(CFG)
         n.start((2.0, 0.0))
         speeds.append(n.update(nav.Route(n.goal_id, ((0.0, 0.0), (2.0, 0.0)), holes=holes), (0.0, 0.0, 0.0), snapshot(), STOP, 0.0, 0.0).vx)
-    assert speeds == pytest.approx([LIM.max_linear, nav.HOLE_SPEED])
+    assert speeds == pytest.approx([LIM.max_linear, Settings().hole_speed])
 
 
 def test_unseen_piece_of_wall_is_not_a_shortcut():  # CTL-011
@@ -439,7 +440,7 @@ def test_last_centimetres_without_turning_back():  # CTL-009 : but dépassé de 
     n.start((0.0, 0.0))
     route = nav.Route(n.goal_id, ((0.0, 0.0), (0.0, 0.0)))
     for k in range(300):
-        applied = ramp(applied, n.update(route, pose, snapshot(), applied, 0.0, k * 0.02), CFG, 0.02)
+        applied = ramp(applied, n.update(route, pose, snapshot(), applied, 0.0, k * 0.02), LIM, 0.02)
         pose = sm.compose(pose, (applied.vx * 0.02, applied.vy * 0.02, applied.wz * 0.02))
         spin = max(spin, abs(pose[2]))
         if not n.active:
@@ -489,7 +490,7 @@ def test_navigator_keeps_head_forward():  # CTL-009, CTL-010
     n.start((1.0, 1.0))
     route = nav.Route(n.goal_id, ((0.0, 0.0), (1.0, 0.0), (1.0, 1.0)))
     for k in range(1500):
-        applied = ramp(applied, n.update(route, pose, snapshot(), applied, 0.0, k * 0.02), CFG, 0.02)
+        applied = ramp(applied, n.update(route, pose, snapshot(), applied, 0.0, k * 0.02), LIM, 0.02)
         assert applied.vy == 0 and applied.vx >= 0  # jamais en crabe ni en marche arrière
         pose = sm.compose(pose, (applied.vx * 0.02, 0, applied.wz * 0.02))
         if n.state == "arrived":
@@ -545,7 +546,7 @@ def test_acceleration_is_not_a_shock():  # SAF-014 : un faux choc inscrit un mur
                             "write_velocity": lambda self, v: None})()
     d.ready, command = True, STOP
     while command.vx < 0.45:
-        command = ramp(command, Twist(0.46), CFG, 0.02)
+        command = ramp(command, Twist(0.46), LIM, 0.02)
         d.update(command, 0.02)
         assert d.effort == 0
     for _ in range(50):  # vitesse constante et fort courant : le robot pousse vraiment un obstacle
@@ -616,3 +617,161 @@ def test_heading_comes_from_gyro_or_wheels():  # CTL-006
     d._odometry([2 * pulses] * 3)
     turn = body_twist((2 * math.pi * pulses / dxl.PULSES_PER_TURN,) * 3, GEO).wz
     assert d.heading == pytest.approx(0.2 + turn)
+
+
+# --- Réglages ---
+
+def test_default_settings_are_those_of_the_campaign():  # IHM-010 : changer une valeur ici impose de rejouer la campagne
+    s = Settings(LIM)
+    assert {k: getattr(s, k) for k in ITEMS if not k.startswith("qp_")} == {
+        "teleop_speed": 0.46, "teleop_turn": 2.2, "explore_speed": 0.20, "explore_turn": 1.2, "explore_front": 0.30,
+        "turn_speed": 4.4, "drive_speed": 0.46, "drive_turn": 4.4, "hole_speed": 0.15, "touch_up_speed": 0.04,
+        "backoff_speed": 0.10, "accel_linear": 1.2, "accel_angular": 10.0, "brake_goal": 1.0, "clearance": 0.165,
+        "unknown_cost": 4.0, "replan_gain": 3.0, "algorithm": "pursuit", "turn_first": 50.0, "turn_done": 12.0,
+        "lookahead": 0.20, "pursuit_gain": 4.0, "stop_distance": 0.06, "brake": 0.5}
+
+
+def test_every_setting_is_explained():  # IHM-010
+    options = [o for i in ITEMS.values() if isinstance(i, Choice) for o in i.options]
+    assert all(len(item.help) > 40 for item in [*ITEMS.values(), *options])
+    for group in Settings(LIM).describe():
+        for i in group["items"]:
+            assert "options" in i or i["min"] <= i["default"] <= i["max"]
+    assert sum(len(g.items) for g in GROUPS) == len(ITEMS)
+
+
+@pytest.mark.parametrize("bad", [{"drive_speed": 0.47}, {"drive_speed": float("nan")}, {"drive_speed": "0.2"}, {"drive_speed": True},
+                                 {"stop_distance": 0.05}, {"brake": 0.6}, {"algorithm": "mpc"}, {"inconnu": 1}])
+def test_invalid_setting_changes_nothing(ctl, bad):  # IHM-005, IHM-010 : les limites de sécurité ne se relâchent pas
+    with pytest.raises(ValueError):
+        ctl.configure({"explore_speed": 0.3, **bad})
+    assert ctl.settings.explore_speed == 0.20 and ctl.settings_version == 0
+
+
+def test_settings_follow_the_configured_limits():
+    s = Settings(dataclasses.replace(LIM, max_linear=0.15))
+    assert s.drive_speed == s.explore_speed == 0.15
+
+
+def test_settings_apply_while_moving(ctl):  # IHM-010
+    ctl.set_mode("explore")
+    now = time.monotonic()
+    for i in range(40):
+        step(ctl, now + i * 0.02)
+    assert ctl.command.vx == pytest.approx(0.20)
+    ctl.configure({"explore_speed": 0.10})
+    for i in range(40, 80):
+        step(ctl, now + i * 0.02)
+    assert ctl.command.vx == pytest.approx(0.10)
+    ctl.configure(None)
+    assert ctl.explorer.settings.explore_speed == 0.20
+
+
+def test_settings_api(ctl):  # IHM-005, IHM-006, IHM-010
+    from aiohttp.test_utils import TestClient, TestServer
+    from canard.server import create_app
+
+    async def run():
+        async with TestClient(TestServer(create_app(ctl, {}))) as c:
+            async def value():
+                groups = (await (await c.get("/api/settings")).json())["groups"]
+                return next(i["value"] for g in groups for i in g["items"] if i["key"] == "algorithm")
+            assert await value() == "pursuit"
+            assert (await c.post("/api/settings", json={"algorithm": "qp"})).status == 200
+            assert await value() == "qp"
+            assert (await c.post("/api/settings", json={"algorithm": ["qp"]})).status == 400
+            assert (await c.post("/api/settings", json={"algorithm": "pursuit"}, headers={"Origin": "http://autre.example"})).status == 403
+            assert await value() == "qp"
+            assert (await c.post("/api/settings_reset")).status == 200
+            assert await value() == "pursuit"
+    asyncio.run(run())
+
+
+# --- Programmation quadratique ---
+
+from canard import qp  # noqa: E402
+from canard.trajectory import optimise  # noqa: E402
+
+
+@pytest.mark.parametrize("limit, top, accel", [(9.0, 0.50, 0.66), (0.46, 0.46, 0.74)])
+def test_qp_solves_the_readme_example(limit, top, accel):  # avancer de 1 m en 3 s, le plus doucement possible
+    n, dt = 150, 3 / 150
+    d = (np.eye(n + 1)[1:] - np.eye(n + 1)[:-1]) / dt
+    A = np.vstack([np.eye(n + 1), np.full(n + 1, dt)])
+    low, high = np.append(np.zeros(n + 1), 1.0), np.append(np.full(n + 1, limit), 1.0)
+    high[[0, n]] = 0
+    v = qp.solve(2 * dt * d.T @ d, np.zeros(n + 1), A, low, high)
+    assert v.sum() * dt == pytest.approx(1) and v.max() == pytest.approx(top, abs=0.005)
+    assert np.abs(d @ v).max() == pytest.approx(accel, abs=0.015)
+
+
+def test_qp_reports_impossible_problems():
+    with pytest.raises(qp.NoSolution):  # x ≥ 1 et x ≤ 0
+        qp.solve(np.eye(1), np.zeros(1), np.ones((2, 1)), np.array([1.0, -np.inf]), np.array([np.inf, 0.0]))
+
+
+NO_HOLES = np.empty((0, 2))
+BEND = (1.0, 1.1, -5, 0.5)
+
+
+def bend_trajectory(holes=NO_HOLES, **changes):
+    costs = nav.CostMap(grid_with((*BEND, sm.WALL)), (0, 0), (2, 0))
+    settings = Settings(LIM).changed(changes)
+    return costs, settings, optimise(costs, nav.plan(costs, (0, 0), (2, 0)), 0.0, holes, nav.HOLE_NEAR, CFG, settings)
+
+
+def test_trajectory_respects_corridor_and_motors():  # CTL-015
+    costs, s, t = bend_trajectory()
+    assert tuple(t.points[0]) == pytest.approx((0, 0)) and tuple(t.points[-1]) == pytest.approx((2, 0))
+    assert math.isfinite(costs.path_cost([tuple(p) for p in t.points]))
+    for v, k in zip(t.speed, t.curvature):
+        assert max(map(abs, wheel_speeds(Twist(v, 0, v * k), GEO))) <= LIM.max_wheel + 1e-3
+        assert v <= s.drive_speed + 1e-6 and v * v * abs(k) <= s.qp_lateral + 1e-3
+    assert np.abs(np.diff(t.speed**2) / 2 / np.diff(t.s)).max() <= LIM.accel_linear + 1e-3
+
+
+def test_trajectory_slows_down_before_a_known_hole():  # CTL-012, CTL-015
+    _, s, t = bend_trajectory(holes=np.array([[1.05, 1.0]]), drive_speed=0.4)
+    near = np.hypot(*(t.points - (1.05, 1.0)).T) < nav.HOLE_NEAR
+    assert near.any() and t.speed[near].max() <= s.hole_speed + 1e-6
+
+
+def drive_to(goal, heading, algorithm):
+    """Trajet complet dans un décor à un virage, moteurs parfaits."""
+    m, n, s = Mapper(CFG), nav.Navigator(CFG), Settings(LIM).changed({"algorithm": algorithm})
+    m.settings = n.settings = s
+    m._grid = grid_with((*BEND, sm.WALL))
+    n.start(goal)
+    m._goal, pose, applied = (n.goal_id, goal), (0.0, 0.0, heading), STOP
+    for k in range(1500):
+        m._odometry = pose
+        if k % 20 == 0:
+            m._plan(k * 0.02, False)
+        applied = saturate(ramp(applied, n.update(m.route, pose, snapshot(), applied, 0.0, k * 0.02), s, 0.02), GEO, LIM.max_wheel)
+        assert n.state == "touch-up" or applied.vy == 0 and applied.vx >= 0
+        pose = sm.compose(pose, (applied.vx * 0.02, applied.vy * 0.02, applied.wz * 0.02))
+        assert math.hypot(max(BEND[0] - pose[0], 0, pose[0] - BEND[1]), max(0, pose[1] - BEND[3])) > GEO.hull_radius
+        if not n.active:
+            break
+    return n, math.dist(pose[:2], goal)
+
+
+@pytest.mark.parametrize("algorithm", ["pursuit", "qp"])
+@pytest.mark.parametrize("heading", [0.0, 3.0])
+def test_both_algorithms_reach_the_goal(algorithm, heading):  # CTL-009, CTL-010, CTL-015
+    n, error = drive_to((2.0, 0.0), heading, algorithm)
+    assert n.state == "arrived" and error < 0.06
+    assert n.trips[-1]["algorithms"] == [algorithm] and n.trips[-1]["distance"] > 2
+
+
+def test_goal_under_the_robot_with_qp():  # CTL-015 : A* ne renvoie alors qu'un point
+    n, error = drive_to((0.01, 0.01), 0.0, "qp")
+    assert n.state == "arrived" and error < 0.06
+
+
+def test_pursuit_takes_over_when_qp_fails(monkeypatch):  # CTL-015
+    def fail(*args):
+        raise qp.NoSolution("essai")
+    monkeypatch.setattr("canard.mapping.optimise", fail)
+    n, error = drive_to((2.0, 0.0), 0.0, "qp")
+    assert n.state == "arrived" and n.trips[-1]["algorithms"] == ["pursuit"]

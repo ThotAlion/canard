@@ -7,12 +7,9 @@ import random
 from .config import BEAMS, Config
 from .drive import Twist, wrap
 from .sensor_link import STATUS_VALID, SensorSnapshot
+from .settings import Settings
 
-CRUISE = 0.20
-TURN_RATE = 1.2
-BACKOFF_SPEED = 0.10
 BACKOFF_TIME = 1.5
-FRONT_CLEAR = 0.30
 FAR = 2.0  # m ; au-delà, une direction n'en vaut pas mieux une autre
 # Blocage contre un obstacle invisible des télémètres (voir Drive.effort).
 BLOCKED_EFFORT = 0.45  # A, hors accélération ; proportionnel au rayon des roues
@@ -23,6 +20,7 @@ PERSONAL_SPACE, PUSH_SPEED = 0.07, 0.08  # m, m/s : s'écarter de ce qui est tro
 class Explorer:
     def __init__(self, cfg: Config, rng: random.Random | None = None):
         self._cfg = cfg
+        self.settings = Settings(cfg.limits)
         self._rng = rng or random.Random()
         self.reset()
 
@@ -82,7 +80,7 @@ class Explorer:
     def _decide(self, s: SensorSnapshot, heading: float, applied: Twist, effort: float,
                 now: float) -> Twist:
         """`applied` : consigne autorisée par la sécurité au cycle précédent."""
-        geo = self._cfg.geometry
+        geo, cfg = self._cfg.geometry, self.settings
         if self._heading is None:
             self._heading = heading
         if s.cliffs:
@@ -101,14 +99,14 @@ class Explorer:
         if self.state == "backoff":
             if now < self._until:
                 away = wrap(self._avoid + math.pi - heading)
-                return Twist(BACKOFF_SPEED * math.cos(away), BACKOFF_SPEED * math.sin(away))
+                return Twist(cfg.backoff_speed * math.cos(away), cfg.backoff_speed * math.sin(away))
             self._heading = self._choose_heading(s, heading)
             self.state = "turn"
 
         if self.state == "turn":
             error = wrap(self._heading - heading)
             if abs(error) > math.radians(6):
-                return Twist(wz=math.copysign(min(TURN_RATE, max(0.4, 2.5 * abs(error))), error))
+                return Twist(wz=math.copysign(min(cfg.explore_turn, max(0.4, 2.5 * abs(error))), error))
             self.state, self._slow_since = "drive", None
 
         if applied.linear < 0.04:
@@ -116,11 +114,11 @@ class Explorer:
         else:
             self._slow_since = None
         stuck = self._slow_since is not None and now - self._slow_since > 1.0
-        if self._distance(s, 0) < FRONT_CLEAR or stuck:
+        if self._distance(s, 0) < cfg.explore_front or stuck:
             self._heading = self._choose_heading(s, heading)
             self.state, self._slow_since = "turn", None
             self._avoid = None
             return Twist()
         # Dérive latérale douce pour s'écarter des murs longés.
         side = max(0.0, 0.25 - self._distance(s, 7)) - max(0.0, 0.25 - self._distance(s, 1))
-        return Twist(CRUISE, max(-0.08, min(0.08, side)), wrap(self._heading - heading))
+        return Twist(cfg.explore_speed, max(-0.08, min(0.08, side)), wrap(self._heading - heading))

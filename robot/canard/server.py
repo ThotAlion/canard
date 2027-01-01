@@ -45,6 +45,10 @@ def execute(ctl: Controller, msg: dict) -> None:
         ctl.reset_estop()
     elif kind == "goto":
         ctl.go_to(msg.get("x"), msg.get("y"))
+    elif kind == "settings":
+        ctl.configure({k: v for k, v in msg.items() if k != "type"})
+    elif kind == "settings_reset":
+        ctl.configure(None)
     elif kind in ("map_reset", "odometry_reset"):
         ctl.reset_map()
     else:
@@ -63,6 +67,12 @@ async def index(_request):
 
 async def get_status(request):
     return web.json_response(state(request.app))
+
+
+async def get_settings(request):
+    ctl = request.app[CONTROLLER]
+    return web.json_response({"version": ctl.settings_version, "groups": ctl.settings.describe()},
+                             headers={"Cache-Control": "no-store"})
 
 
 async def get_map(request):
@@ -168,6 +178,7 @@ def create_app(controller: Controller, cameras: dict[str, Camera]) -> web.Applic
         web.get("/api/status", get_status),
         web.get("/api/info", get_info),
         web.get("/api/map", get_map),
+        web.get("/api/settings", get_settings),
         web.post("/api/{kind}", post_command),
         web.get("/ws", websocket),
         web.get("/camera/{name}/stream", stream),

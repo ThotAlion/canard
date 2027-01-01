@@ -91,8 +91,21 @@ Le firmware simulé est le fichier `.uf2` à flasher. Le programme du Pi est inc
 | `POST /api/map_reset` | efface la carte ; la position actuelle devient l'origine |
 | `POST /api/cmd_vel` `{"vx":0.2,"vy":0,"wz":0}` | consigne, à répéter toutes les 300 ms au plus |
 | `POST /api/estop`, `/api/estop_reset`, `/api/odometry_reset` | arrêt d'urgence, réarmement, remise à zéro |
+| `GET /api/settings` | réglages : valeur, bornes, défaut et explication de chacun |
+| `POST /api/settings` `{"algorithm":"qp","drive_speed":0.3}` | change un ou plusieurs réglages ; tout est refusé si une valeur est invalide |
+| `POST /api/settings_reset` | remet les réglages par défaut |
 | `GET /ws` | télémétrie à 20 Hz ; accepte les mêmes commandes, avec un champ `type` |
 | `GET /camera/left/stream`, `/camera/left/snapshot.jpg` | images (`left` ou `right`) |
+
+### Réglages
+
+Le bouton **Réglages** de la page de pilotage donne accès aux vitesses maximales de chaque phase, aux accélérations, au choix du chemin, à l'algorithme de trajectoire et à ses paramètres. Une infobulle explique chaque réglage.
+
+- Un changement s'applique aussitôt, même pendant un trajet. Le tableau « Derniers trajets » donne la durée et l'algorithme de chacun, pour comparer.
+- Les valeurs par défaut sont celles de la campagne d'essais. Elles reviennent à chaque redémarrage du programme : la campagne n'est donc jamais faussée par un réglage oublié.
+- Un réglage ne peut pas dépasser les limites de [config.py](robot/canard/config.py) : il rend le filtre de sécurité plus prudent, jamais moins.
+
+Pour ajouter un réglage, il suffit de le décrire dans [settings.py](robot/canard/settings.py) : la page et l'API le prennent en compte.
 
 ## Carte, localisation et trajets : comment ça marche
 
@@ -218,7 +231,7 @@ Si le point cliqué est dans une zone interdite, le but est déplacé vers la ca
 
 ### Étape 5 : suivre le chemin
 
-Le robot vise un point situé **20 cm devant lui sur le trajet**, comme un cycliste qui regarde la route et non sa roue. Cette méthode est proche du *pure pursuit* (poursuite pure).
+Le robot vise un point situé **20 cm devant lui sur le trajet**, comme un cycliste qui regarde la route et non sa roue. Cette méthode est proche du *pure pursuit* (poursuite pure). Un second algorithme, la [programmation quadratique](#la-programmation-quadratique-pour-générer-des-trajectoires), peut être choisi dans les réglages. Les valeurs ci-dessous sont celles par défaut.
 
 1. **Tourner.** Si le point visé est à plus de 50° de l'avant, le robot tourne sur place jusqu'à moins de 12°.
 2. **Avancer.** Il corrige son cap en roulant : plus l'écart est grand, plus il tourne vite et moins il avance vite.
@@ -282,11 +295,11 @@ Aucune méthode n'est la meilleure partout. Celles de Canard ont été retenues 
 
 ### La programmation quadratique pour générer des trajectoires
 
-Cette technique **n'est pas utilisée dans Canard**. Elle mérite une explication, car elle est très répandue : drones, véhicules autonomes, robots marcheurs.
+Cette technique est **proposée en option dans Canard**, à la place de la poursuite de l'étape 5. Elle est très répandue : drones, véhicules autonomes, robots marcheurs.
 
 #### Chemin ou trajectoire ?
 
-A\* donne un **chemin** : par où passer. Une **trajectoire** précise aussi *quand* : position, vitesse et accélération à chaque instant. Canard n'en calcule pas ; il choisit sa vitesse à chaque cycle, avec les règles de l'étape 5. La programmation quadratique, elle, calcule tout le mouvement à l'avance.
+A\* donne un **chemin** : par où passer. Une **trajectoire** précise aussi *quand* : position, vitesse et accélération à chaque instant. La poursuite n'en calcule pas ; elle choisit la vitesse à chaque cycle, avec les règles de l'étape 5. La programmation quadratique, elle, calcule tout le mouvement à l'avance.
 
 #### Le principe
 
@@ -370,18 +383,30 @@ Deux autres points demandent de l'attention :
 - **La durée.** Elle doit être fixée avant la résolution, car la rendre inconnue casse la forme quadratique. On l'ajuste en général dans une boucle extérieure.
 - **L'orientation.** Passer du repère du robot à celui de la carte fait intervenir le sinus et le cosinus du cap, qui ne sont pas linéaires. On fixe donc le cap à l'avance, ou on fait une approximation autour du trajet précédent.
 
-#### Qu'apporterait-elle à Canard ?
+#### Comment Canard l'utilise
 
-| | Aujourd'hui : règles simples | Avec un QP |
+Le QP se choisit dans la page **Réglages**. L'algorithme par défaut reste la poursuite, celui de la campagne d'essais. Dans les deux cas, A\* choisit d'abord le chemin et le filtre de sécurité garde le dernier mot. Deux QP se suivent ([trajectory.py](robot/canard/trajectory.py)) :
+
+1. **La forme.** Le chemin est découpé en points espacés d'environ 5 cm. Autour de chaque paire de points voisins, le programme agrandit un rectangle tant qu'il ne contient que des cases permises : c'est le couloir. Le QP déplace les points dans leurs rectangles pour réduire la courbure, sans trop s'éloigner du chemin.
+2. **La vitesse.** Le QP cherche la plus grande vitesse en chaque point, avec le moins d'à-coups possible. Ses limites : la vitesse des roues, l'accélération dans les virages, le freinage, la proximité d'un trou.
+
+Les deux difficultés signalées plus haut sont contournées ainsi :
+
+- **La durée** n'a pas à être fixée : la vitesse est calculée en fonction de la distance parcourue, et non du temps. Si le filtre de sécurité ralentit le robot, la trajectoire reste valable. L'inconnue est v², car l'accélération en dépend linéairement : a = ½ · d(v²)/ds.
+- **L'orientation** n'est pas une inconnue : le robot roule tête en avant, donc son cap est la direction du chemin.
+
+Le robot suit ensuite la trajectoire : il tourne à la vitesse prévue par la courbure, et corrige ses écarts de cap et de position.
+
+| | Poursuite | QP |
 |---|---|---|
-| Virages | ralentit quand l'écart de cap apparaît ; s'arrête pour tourner au-delà de 50° | ralentirait à l'avance et garderait de la vitesse |
+| Virages | ralentit quand l'écart de cap apparaît | arrondit, et ralentit à l'avance |
 | Limites des moteurs | consigne réduite après coup | prises en compte dès le calcul |
-| Calcul | quelques opérations par cycle | un solveur, avec un temps de calcul à borner |
-| Mise au point | chaque règle se lit et se teste seule | poids du coût à régler, cas sans solution à prévoir |
+| Calcul | quelques opérations par cycle | 10 à 40 ms par trajet sur un PC, dans le fil de la carte ; pas encore mesuré sur le Raspberry Pi |
+| Si le calcul échoue | – | la poursuite prend le relais |
 
-Les trois roues s'y prêtent bien : à cap donné, leurs vitesses dépendent linéairement de (vx, vy, ωz). La limite de 10 rad/s par roue s'écrit donc directement comme une contrainte de QP.
+**Le gain de temps est faible.** Sur le parcours de l'essai T32, rejoué dans le simulateur hors campagne, les deux algorithmes mettent 27 à 28 s. Dans un calcul simplifié avec un virage à contourner, le QP gagne 6 %. Son intérêt est surtout de pouvoir régler la douceur des mouvements.
 
-Le gain de temps serait toutefois limité : les trajets de l'essai T32 ne durent déjà que 1,19 fois le temps idéal. Le QP deviendrait intéressant pour des mouvements plus doux (transport d'un objet), des obstacles mobiles, ou pour rouler en orientant la tête ailleurs. Pour l'essayer en Python, [OSQP](https://osqp.org) est un solveur libre adapté à ce type de problème. Dans tous les cas, le filtre de sécurité actuel resterait en dernier, après la trajectoire.
+Le solveur ([qp.py](robot/canard/qp.py)) est une méthode de points intérieurs écrite avec numpy, pour ne rien ajouter à installer sur le robot. Les tests unitaires vérifient qu'il retrouve l'exemple ci-dessus. Pour des problèmes plus gros, [OSQP](https://osqp.org) est un solveur libre adapté.
 
 ## Installer sur le robot
 
