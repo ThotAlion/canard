@@ -1,0 +1,87 @@
+{
+ "criteres": [
+  {
+   "exigence": "SAF-011",
+   "description": "Moteur 2 à 65 °C : défaut signalé",
+   "valeur": "surchauffe moteur",
+   "operateur": "==",
+   "limite": "surchauffe moteur",
+   "unite": "",
+   "ok": true
+  },
+  {
+   "exigence": "SAF-011",
+   "description": "Moteur 2 à 65 °C : moteurs alimentés",
+   "valeur": false,
+   "operateur": "==",
+   "limite": false,
+   "unite": "",
+   "ok": true
+  },
+  {
+   "exigence": "SAF-011",
+   "description": "Moteur 2 à 65 °C : vitesse",
+   "valeur": 0.0,
+   "operateur": "<=",
+   "limite": 0.01,
+   "unite": "m/s",
+   "ok": true
+  },
+  {
+   "exigence": "SAF-011",
+   "description": "Moteur 1 en surcharge : défaut signalé",
+   "valeur": "défaut matériel moteur",
+   "operateur": "==",
+   "limite": "défaut matériel moteur",
+   "unite": "",
+   "ok": true
+  },
+  {
+   "exigence": "SAF-011",
+   "description": "Moteur 1 en surcharge : moteurs alimentés",
+   "valeur": false,
+   "operateur": "==",
+   "limite": false,
+   "unite": "",
+   "ok": true
+  },
+  {
+   "exigence": "SAF-011",
+   "description": "Moteur 1 en surcharge : vitesse",
+   "valeur": 0.0001,
+   "operateur": "<=",
+   "limite": 0.01,
+   "unite": "m/s",
+   "ok": true
+  }
+ ],
+ "mesures": {},
+ "notes": [
+  [
+   1.44,
+   "Marche à 0,2 m/s"
+  ],
+  [
+   2.99,
+   "Moteur 2 à 65 °C"
+  ],
+  [
+   4.74,
+   "Marche à 0,2 m/s"
+  ],
+  [
+   6.25,
+   "Moteur 1 en surcharge"
+  ]
+ ],
+ "temps_reel": [
+  0.999,
+  0.997
+ ],
+ "titre": "Surchauffe et surcharge d'un moteur",
+ "monde": "banc",
+ "procedure": "Surchauffe simulée d'un moteur (65 °C), puis surcharge signalée par un autre, pendant la marche.",
+ "verdict": "CONFORME",
+ "erreur": null,
+ "date": "2026-12-31 16:36"
+}

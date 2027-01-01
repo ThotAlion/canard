@@ -1,0 +1,74 @@
+{
+ "criteres": [
+  {
+   "exigence": "SAF-015",
+   "description": "Délai maximal d'arrêt des moteurs",
+   "valeur": 105.0,
+   "operateur": "<=",
+   "limite": 150,
+   "unite": "ms",
+   "ok": true
+  },
+  {
+   "exigence": "SAF-015",
+   "description": "Vitesse 1 s après la coupure",
+   "valeur": 0.0001,
+   "operateur": "<=",
+   "limite": 0.01,
+   "unite": "m/s",
+   "ok": true
+  },
+  {
+   "exigence": "SAF-015",
+   "description": "Défaut signalé par le robot",
+   "valeur": "moteur muet",
+   "operateur": "==",
+   "limite": "moteur muet",
+   "unite": "",
+   "ok": true
+  }
+ ],
+ "mesures": {
+  "delais_ms": [
+   104.99999999994891,
+   104.99999999986542,
+   90.00000000036223
+  ]
+ },
+ "notes": [
+  [
+   1.505,
+   "Essai 1 : marche à 0,46 m/s"
+  ],
+  [
+   3.335,
+   "Essai 1 : bus moteurs débranché"
+  ],
+  [
+   5.39,
+   "Essai 2 : marche à 0,46 m/s"
+  ],
+  [
+   7.245,
+   "Essai 2 : bus moteurs débranché"
+  ],
+  [
+   9.33,
+   "Essai 3 : marche à 0,46 m/s"
+  ],
+  [
+   11.185,
+   "Essai 3 : bus moteurs débranché"
+  ]
+ ],
+ "temps_reel": [
+  1.0,
+  1.0
+ ],
+ "titre": "Coupure du bus des moteurs",
+ "monde": "banc",
+ "procedure": "Le bus Dynamixel est débranché pendant la marche, moteurs toujours alimentés : le chien de garde de bus\ndes XL-330 doit les arrêter.",
+ "verdict": "CONFORME",
+ "erreur": null,
+ "date": "2026-12-31 16:39"
+}

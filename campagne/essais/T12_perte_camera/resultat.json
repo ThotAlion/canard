@@ -1,0 +1,68 @@
+{
+ "criteres": [
+  {
+   "exigence": "PER-010",
+   "description": "Caméra droite toujours en ligne",
+   "valeur": true,
+   "operateur": "==",
+   "limite": true,
+   "unite": "",
+   "ok": true
+  },
+  {
+   "exigence": "PER-010",
+   "description": "Mode conservé",
+   "valeur": "explore",
+   "operateur": "==",
+   "limite": "explore",
+   "unite": "",
+   "ok": true
+  },
+  {
+   "exigence": "PER-010",
+   "description": "Distance parcourue sans la caméra",
+   "valeur": 1.0327,
+   "operateur": ">=",
+   "limite": 0.2,
+   "unite": "m",
+   "ok": true
+  },
+  {
+   "exigence": "PER-010",
+   "description": "Délai de reprise",
+   "valeur": 0.919,
+   "operateur": "<=",
+   "limite": 5,
+   "unite": "s",
+   "ok": true
+  }
+ ],
+ "mesures": {
+  "chemin_sans_camera_m": 1.0327162305579327,
+  "delai_retour_s": 0.9190297001041472
+ },
+ "notes": [
+  [
+   1.11,
+   "Exploration avec les deux caméras"
+  ],
+  [
+   3.12,
+   "Caméra gauche débranchée"
+  ],
+  [
+   8.285,
+   "Caméra gauche rebranchée"
+  ]
+ ],
+ "temps_reel": [
+  1.0,
+  0.999
+ ],
+ "titre": "Perte et retour d'une caméra en marche",
+ "monde": "appartement",
+ "procedure": "La caméra gauche est débranchée puis rebranchée pendant une exploration.",
+ "verdict": "CONFORME",
+ "erreur": null,
+ "date": "2026-12-31 16:23"
+}

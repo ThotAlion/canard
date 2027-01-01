@@ -1,0 +1,85 @@
+{
+ "criteres": [
+  {
+   "exigence": "PER-011",
+   "description": "Délai de signalement de la panne",
+   "valeur": 0.035,
+   "operateur": "<=",
+   "limite": 0.5,
+   "unite": "s",
+   "ok": true
+  },
+  {
+   "exigence": "PER-011",
+   "description": "Délai de remise en service",
+   "valeur": 0.335,
+   "operateur": "<=",
+   "limite": 3,
+   "unite": "s",
+   "ok": true
+  },
+  {
+   "exigence": "PER-011",
+   "description": "Saut de cap maximal à la panne et au retour",
+   "valeur": 0.1901,
+   "operateur": "<=",
+   "limite": 2,
+   "unite": "°",
+   "ok": true
+  },
+  {
+   "exigence": "PER-011",
+   "description": "Exploration poursuivie sans centrale",
+   "valeur": "explore",
+   "operateur": "==",
+   "limite": "explore",
+   "unite": "",
+   "ok": true
+  },
+  {
+   "exigence": "PER-011",
+   "description": "Chemin parcouru sans centrale en 30 s",
+   "valeur": 4.9236,
+   "operateur": ">=",
+   "limite": 2,
+   "unite": "m",
+   "ok": true
+  }
+ ],
+ "mesures": {
+  "sauts_cap_deg": [
+   0.1901396415698148,
+   0.18238768381466364
+  ],
+  "delais_s": [
+   0.03500000000000014,
+   0.33500000000000085
+  ],
+  "chemin_sans_centrale_m": 4.923622161261206,
+  "cap_max_sans_centrale_deg": 0.8854103670229967
+ },
+ "notes": [
+  [
+   2.78,
+   "Exploration avec la centrale inertielle"
+  ],
+  [
+   17.795,
+   "Centrale muette : cap déduit des roues"
+  ],
+  [
+   48.495,
+   "Centrale rétablie"
+  ]
+ ],
+ "temps_reel": [
+  1.0,
+  0.991
+ ],
+ "titre": "Panne de la centrale inertielle en marche",
+ "monde": "appartement",
+ "procedure": "La centrale inertielle cesse de répondre pendant l'exploration, puis revient. Le robot doit le signaler et\ncontinuer avec le cap déduit des roues, sans saut de cap ni à la panne ni au retour.",
+ "verdict": "CONFORME",
+ "erreur": null,
+ "date": "2026-12-31 16:49"
+}

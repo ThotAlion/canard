@@ -1,0 +1,111 @@
+{
+ "criteres": [
+  {
+   "exigence": "ENE-005",
+   "description": "Erreur maximale de tension",
+   "valeur": 0.0136,
+   "operateur": "<=",
+   "limite": 2,
+   "unite": "%",
+   "ok": true
+  },
+  {
+   "exigence": "ENE-006",
+   "description": "Alerte de batterie faible",
+   "valeur": true,
+   "operateur": "==",
+   "limite": true,
+   "unite": "",
+   "ok": true
+  },
+  {
+   "exigence": "ENE-006",
+   "description": "Le robot roule encore",
+   "valeur": 0.1497,
+   "operateur": ">=",
+   "limite": 0.12,
+   "unite": "m/s",
+   "ok": true
+  },
+  {
+   "exigence": "SAF-012",
+   "description": "Délai avant arrêt, minimum",
+   "valeur": 2.045,
+   "operateur": ">=",
+   "limite": 2,
+   "unite": "s",
+   "ok": true
+  },
+  {
+   "exigence": "SAF-012",
+   "description": "Délai avant arrêt, maximum",
+   "valeur": 2.045,
+   "operateur": "<=",
+   "limite": 3,
+   "unite": "s",
+   "ok": true
+  },
+  {
+   "exigence": "SAF-012",
+   "description": "Remise en marche refusée (code HTTP)",
+   "valeur": 409,
+   "operateur": "==",
+   "limite": 409,
+   "unite": "",
+   "ok": true
+  },
+  {
+   "exigence": "SAF-012",
+   "description": "Vitesse après recharge",
+   "valeur": 0.1995,
+   "operateur": ">=",
+   "limite": 0.17,
+   "unite": "m/s",
+   "ok": true
+  }
+ ],
+ "mesures": {
+  "erreurs_tension_pct": [
+   0.011909015124442607,
+   0.013061650992678238,
+   0.013642564802187365
+  ],
+  "defaut": "batterie vide : moteurs"
+ },
+ "notes": [
+  [
+   1.4,
+   "Batterie moteurs à 100%"
+  ],
+  [
+   2.95,
+   "Batterie moteurs à 50%"
+  ],
+  [
+   4.47,
+   "Batterie moteurs à 20%"
+  ],
+  [
+   6.03,
+   "Batterie moteurs faible : alerte attendue"
+  ],
+  [
+   7.58,
+   "Batterie moteurs vide : arrêt attendu après 2 s"
+  ],
+  [
+   11.63,
+   "Batterie rechargée"
+  ]
+ ],
+ "temps_reel": [
+  1.0,
+  0.999
+ ],
+ "titre": "Batterie moteurs faible puis vide",
+ "monde": "banc",
+ "procedure": "La batterie moteurs passe de pleine à faible, puis à vide, pendant la marche.",
+ "verdict": "CONFORME",
+ "erreur": null,
+ "date": "2026-12-31 16:36"
+}

@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Canard – pilotage</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f3f5f4;--panel:#fff;--ink:#17201d;--muted:#5d6b66;--line:#d5dcd9;--accent:#0b6e5f;--on:#fff;--warn:#a85a00;--bad:#c2261c;--free:#0b6e5f}
+@media (prefers-color-scheme:dark){:root{--bg:#111715;--panel:#1a2220;--ink:#e6ecea;--muted:#93a29d;--line:#2e3a36;--accent:#4cc2ac;--on:#08201b;--warn:#f0a94a;--bad:#d8453a;--free:#4cc2ac}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,sans-serif}
+header{position:sticky;top:0;z-index:2;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;padding:10px 16px;background:var(--panel);border-bottom:1px solid var(--line)}
+h1{font-size:18px;margin:0}
+#link{color:var(--muted);font-size:13px}
+.modes{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+button{font:inherit;color:inherit;background:none;border:0;padding:9px 14px;cursor:pointer}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.modes button[aria-pressed=true]{background:var(--accent);color:var(--on)}
+#stop{margin-left:auto;background:var(--bad);color:#fff;font-weight:700;border-radius:8px;padding:11px 20px}
+#stop.locked{background:none;color:var(--ink);box-shadow:inset 0 0 0 2px var(--bad)}
+#alert{padding:9px 16px;font-weight:600;background:var(--bad);color:#fff}
+#alert.soft{background:var(--panel);color:var(--warn);border-bottom:1px solid var(--line)}
+main{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(300px,1fr);gap:14px;padding:14px 16px;max-width:1300px;margin:auto}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}}
+section{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px}
+h2{font-size:14px;margin:0 0 8px;color:var(--muted);font-weight:600}
+.cams{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cams figure{margin:0}
+.cams img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:6px;background:var(--bg)}
+figcaption{font-size:13px;color:var(--muted);margin-top:3px}
+#radar{display:block;width:100%;max-width:360px;aspect-ratio:1;margin:auto}
+#map{display:block;width:100%;aspect-ratio:3/2;border-radius:6px;background:var(--bg);cursor:crosshair;touch-action:manipulation}
+.bar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:8px;font-size:13px;color:var(--muted)}
+.bar span:first-child{flex:1 1 200px;color:var(--ink)}
+.bar i{display:inline-block;width:10px;height:10px;margin-right:4px;border-radius:2px}
+.bar button{border:1px solid var(--line);border-radius:8px;padding:6px 12px;color:var(--ink)}
+.col{display:grid;gap:14px;align-content:start}
+.drive{display:flex;flex-wrap:wrap;gap:18px;align-items:center;justify-content:center}
+#pad{position:relative;width:180px;height:180px;border-radius:50%;border:2px solid var(--line);touch-action:none;cursor:grab}
+#knob{position:absolute;left:50%;top:50%;width:62px;height:62px;margin:-31px;border-radius:50%;background:var(--accent);pointer-events:none}
+.turn{display:grid;gap:8px}
+.turn button{border:1px solid var(--line);border-radius:8px;min-width:120px;touch-action:none;user-select:none}
+.turn button:active{background:var(--accent);color:var(--on)}
+.hint{font-size:13px;color:var(--muted);text-align:center;margin:10px 0 0}
+dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0;font-variant-numeric:tabular-nums}
+dt{color:var(--muted)}dd{margin:0;text-align:right}
+</style>
+</head>
+<body>
+<header>
+  <h1>Canard</h1><span id="link">connexion…</span>
+  <div class="modes" role="group" aria-label="Mode">
+    <button data-mode="idle">Repos</button><button data-mode="teleop">Pilotage</button><button data-mode="explore">Exploration</button>
+  </div>
+  <button id="stop">ARRÊT D'URGENCE</button>
+</header>
+<div id="alert" role="status" hidden></div>
+<main>
+  <div class="col">
+    <section><h2>Carte : cliquer pour y envoyer le robot</h2>
+      <canvas id="map" width="1200" height="800" role="img" aria-label="Carte construite par le robot"></canvas>
+      <div class="bar"><span id="nav" role="status"></span>
+        <span><i style="background:var(--ink)"></i>obstacle</span><span><i style="background:var(--bad)"></i>trou</span>
+        <button id="mapreset">Effacer la carte</button></div>
+    </section>
+    <section><h2>Caméras</h2><div class="cams" id="cams"></div></section>
+    <section><h2>Pilotage</h2>
+      <div class="drive">
+        <div id="pad" aria-label="Manette de direction"><div id="knob"></div></div>
+        <div class="turn"><button data-turn="1">↺ Gauche</button><button data-turn="-1">↻ Droite</button></div>
+      </div>
+      <p class="hint">Clavier : Z et S (ou ↑ et ↓) pour avancer et reculer, Q et D (ou ← et →) pour tourner sur place, A et E pour se décaler à gauche et à droite, Espace pour l'arrêt d'urgence.</p>
+    </section>
+  </div>
+  <div class="col">
+    <section><h2>Télémètres</h2><canvas id="radar" width="720" height="720" role="img" aria-label="Distances mesurées autour du robot"></canvas></section>
+    <section><h2>État</h2><dl id="state"></dl></section>
+  </div>
+</main>
+<script>
+const $ = (s) => document.querySelector(s), $$ = (s) => document.querySelectorAll(s);
+let ws, pending = false, tele = null, info = {max_linear: .46, max_angular: 4.4};
+const send = (m) => ws?.readyState === 1 && ws.send(JSON.stringify(m));
+
+fetch('/api/info').then(r => r.json()).then(i => {
+  info = i;
+  for (const n of i.cameras) {
+    const f = document.createElement('figure'), img = new Image(), c = document.createElement('figcaption');
+    img.alt = 'Caméra ' + n; img.src = `/camera/${n}/stream`; c.id = 'cap-' + n;
+    f.append(img, c); $('#cams').append(f);
+  }
+});
+
+function connect() {
+  ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws`);
+  ws.onmessage = (e) => { const m = JSON.parse(e.data); if (m.type === 'telemetry') { tele = m; if (!pending) { pending = true; setTimeout(() => { pending = false; if (tele) render(); }, 100); } } };
+  ws.onclose = () => { tele = null; $('#link').textContent = 'déconnecté, nouvelle tentative…'; setTimeout(connect, 1000); };
+}
+connect();
+
+$$('[data-mode]').forEach(b => b.onclick = () => send({type: 'mode', mode: b.dataset.mode}));
+$('#stop').onclick = () => send({type: tele?.estop ? 'estop_reset' : 'estop'});
+
+// --- Pilotage : manette, boutons et clavier, envoyés à 20 Hz ---
+const keys = new Set(); let stick = {x: 0, y: 0}, turn = 0, moving = false;
+const pad = $('#pad'), knob = $('#knob');
+function moveStick(e) {
+  const r = pad.getBoundingClientRect(), R = r.width / 2;
+  let x = (e.clientX - r.left - R) / R, y = (e.clientY - r.top - R) / R;
+  const n = Math.hypot(x, y); if (n > 1) { x /= n; y /= n; }
+  stick = {x: -y, y: -x}; knob.style.transform = `translate(${x * R}px,${y * R}px)`;
+}
+const release = () => { stick = {x: 0, y: 0}; knob.style.transform = ''; };
+pad.onpointerdown = (e) => { pad.setPointerCapture(e.pointerId); moveStick(e); };
+pad.onpointermove = (e) => pad.hasPointerCapture(e.pointerId) && moveStick(e);
+pad.onpointerup = pad.onpointercancel = release;
+$$('[data-turn]').forEach(b => {
+  b.onpointerdown = () => turn = +b.dataset.turn;
+  b.onpointerup = b.onpointerleave = b.onpointercancel = () => turn = 0;
+});
+// event.code = position physique : KeyW, KeyA et KeyQ sont Z, Q et A sur un clavier AZERTY.
+addEventListener('keydown', (e) => {
+  if (e.code === 'Space') { e.preventDefault(); send({type: 'estop'}); }
+  if (e.code.startsWith('Arrow')) e.preventDefault(); // sinon la page défile
+  keys.add(e.code);
+});
+addEventListener('keyup', (e) => keys.delete(e.code));
+addEventListener('blur', () => { keys.clear(); turn = 0; release(); });
+setInterval(() => {
+  const k = (c) => keys.has(c) ? 1 : 0;
+  let x = stick.x + k('KeyW') + k('ArrowUp') - k('KeyS') - k('ArrowDown');
+  let y = stick.y + k('KeyQ') - k('KeyE');
+  const w = Math.max(-1, Math.min(1, turn + k('KeyA') + k('ArrowLeft') - k('KeyD') - k('ArrowRight'))), n = Math.hypot(x, y); if (n > 1) { x /= n; y /= n; }
+  const active = !!(x || y || w);
+  if (tele?.mode === 'teleop' && (active || moving))
+    send({type: 'cmd_vel', vx: x * info.max_linear, vy: y * info.max_linear, wz: w * info.max_angular * .5});
+  moving = active;
+}, 50);
+
+// --- Carte ---
+let map = null, view = null, loading = false;
+const cells = document.createElement('canvas');
+async function loadMap() {
+  if (loading) return;
+  loading = true;
+  try {
+    const r = await fetch('/api/map');
+    if (r.ok) { map = await r.json(); map.data = Uint8Array.from(atob(map.cells), c => c.charCodeAt(0)); paintCells(); }
+  } catch {} finally { setTimeout(() => loading = false, 400); }
+}
+const rgb = (n) => { const h = css(n).slice(1), x = h.length === 3 ? [...h].map(c => c + c).join('') : h; return [0, 2, 4].map(i => parseInt(x.slice(i, i + 2), 16)); };
+function paintCells() {
+  const {width: w, height: h, data} = map, colors = [null, rgb('--panel'), rgb('--ink'), rgb('--bad')];
+  cells.width = w; cells.height = h;
+  const g = cells.getContext('2d'), im = g.createImageData(w, h);
+  for (let i = 0; i < data.length; i++) {
+    const c = colors[data[i]]; if (!c) continue;
+    const k = 4 * ((h - 1 - Math.floor(i / w)) * w + i % w);  // la ligne 0 de la carte est en bas
+    im.data[k] = c[0]; im.data[k + 1] = c[1]; im.data[k + 2] = c[2]; im.data[k + 3] = 255;
+  }
+  g.putImageData(im, 0, 0);
+}
+function drawMap() {
+  if (map?.version !== tele.map_version) loadMap();
+  if (!map) return;
+  const c = $('#map'), g = c.getContext('2d'), res = map.resolution, W = map.width * res, H = map.height * res;
+  const S = Math.min(c.width / Math.max(W + 1, 8), c.height / Math.max(H + 1, 5.3));  // px par mètre
+  view = {S, x: map.x + W / 2 - c.width / 2 / S, y: map.y + H / 2 + c.height / 2 / S};
+  const X = (x) => (x - view.x) * S, Y = (y) => (view.y - y) * S;
+  g.clearRect(0, 0, c.width, c.height); g.imageSmoothingEnabled = false;
+  g.drawImage(cells, X(map.x), Y(map.y + H), W * S, H * S);
+  const p = tele.pose, n = tele.nav, accent = css('--accent');
+  if (n.path.length > 1) {
+    g.strokeStyle = accent; g.lineWidth = 6; g.lineJoin = 'round'; g.beginPath();
+    n.path.forEach(([x, y], i) => i ? g.lineTo(X(x), Y(y)) : g.moveTo(X(x), Y(y))); g.stroke();
+  }
+  if (n.goal) {
+    g.strokeStyle = n.state === 'failed' ? css('--bad') : accent; g.lineWidth = 5; const x = X(n.goal[0]), y = Y(n.goal[1]);
+    g.beginPath(); g.arc(x, y, 14, 0, 7); g.moveTo(x - 22, y); g.lineTo(x + 22, y); g.moveTo(x, y - 22); g.lineTo(x, y + 22); g.stroke();
+  }
+  g.save(); g.translate(X(p.x), Y(p.y)); g.rotate(-p.heading); const r = .12 * S;
+  g.fillStyle = accent; g.beginPath(); g.arc(0, 0, r, 0, 7); g.fill();
+  g.fillStyle = css('--on'); g.beginPath(); g.moveTo(r * .8, 0); g.lineTo(-r * .4, r * .5); g.lineTo(-r * .4, -r * .5); g.fill(); g.restore();
+  const state = {planning: 'Calcul du trajet…', turn: 'Le robot se tourne vers le trajet', drive: 'En route', 'touch-up': 'Derniers centimètres', backoff: "Recul devant un obstacle", arrived: 'Arrivé'}[n.state];
+  $('#nav').textContent = n.state === 'failed' ? 'Trajet impossible : ' + n.message
+    : state ? state + (n.remaining > 0 ? ` · reste ${n.remaining.toFixed(1).replace('.', ',')} m` : '') : 'Aucune destination';
+}
+$('#map').onclick = (e) => {
+  if (!view) return;
+  const r = e.currentTarget.getBoundingClientRect(), k = e.currentTarget.width / r.width;
+  send({type: 'goto', x: view.x + (e.clientX - r.left) * k / view.S, y: view.y - (e.clientY - r.top) * k / view.S});
+};
+$('#mapreset').onclick = () => confirm('Effacer la carte ? La position actuelle deviendra la nouvelle origine.') && send({type: 'map_reset'});
+
+// --- Affichage ---
+const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+function radar() {
+  const c = $('#radar'), g = c.getContext('2d'), C = c.width / 2, S = C / 4.7, hull = .12, far = 4.5;
+  g.clearRect(0, 0, c.width, c.height); g.font = '22px system-ui'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.lineWidth = 2; g.strokeStyle = css('--line'); g.fillStyle = css('--muted');
+  for (const m of [1, 2, 3, 4]) { g.beginPath(); g.arc(C, C, m * S, 0, 7); g.stroke(); g.fillText(m + ' m', C + 30, C - m * S + 16); }
+  const s = tele.sensors; if (!s) return;
+  s.ring.forEach(([mm, st], i) => {  // trois faisceaux par télémètre, de gauche à droite
+    const mount = -Math.PI / 2 - Math.floor(i / 3) * Math.PI / 4, a = mount + (i % 3 - 1) * .192, half = .094;
+    const x = C + hull * S * Math.cos(mount), y = C + hull * S * Math.sin(mount), d = st === 0 ? Math.min(mm / 1000, far) : far, r = d * S;
+    g.beginPath(); g.moveTo(x, y); g.arc(x, y, r, a - half, a + half); g.closePath();
+    const color = st === 255 ? '--muted' : d < .15 ? '--bad' : d < .4 ? '--warn' : '--free';
+    g.fillStyle = css(color); g.globalAlpha = st === 0 ? .3 : .08; g.fill(); g.globalAlpha = 1;
+    if (st === 0) { g.lineWidth = 5; g.strokeStyle = css(color); g.beginPath(); g.arc(x, y, r, a - half, a + half); g.stroke(); }
+  });
+  g.fillStyle = css('--panel'); g.strokeStyle = css('--ink'); g.lineWidth = 3;
+  g.beginPath(); g.arc(C, C, hull * S, 0, 7); g.fill(); g.stroke();
+  g.beginPath(); g.moveTo(C, C - hull * S + 5); g.lineTo(C, C - 6); g.stroke();
+  for (let i = 0; i < 6; i++) {
+    const a = -Math.PI / 2 - (i + .5) * Math.PI / 3, r = .189 * S, on = s.cliffs >> i & 1;
+    g.fillStyle = css(on ? '--bad' : '--free'); g.beginPath(); g.arc(C + r * Math.cos(a), C + r * Math.sin(a), on ? 10 : 5, 0, 7); g.fill();
+  }
+}
+const battery = (b) => b ? `${b.voltage.toFixed(1).replace('.', ',')} V · ${Math.round(b.charge * 100)} %` + (b.empty ? ' · vide' : b.low ? ' · faible' : '') : '–';
+const NAMES = {left: 'Gauche', right: 'Droite'};
+function render() {
+  const t = tele, s = t.sensors, f = (v, d = 2) => v.toFixed(d).replace('.', ',');
+  $('#link').textContent = s && s.age_ms < 200 ? 'connecté' : 'carte capteurs muette';
+  $$('[data-mode]').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === t.mode));
+  $('#stop').textContent = t.estop ? 'Réarmer' : "ARRÊT D'URGENCE"; $('#stop').classList.toggle('locked', t.estop);
+  const low = Object.values(t.batteries ?? {}).some(b => b.low) && 'Batterie faible : à recharger' || s && !s.gyro.ok && 'Centrale inertielle en panne : le cap et la carte peuvent dériver';
+  const hard = t.estop ? "Arrêt d'urgence verrouillé : moteurs coupés" : t.fault && 'Défaut : ' + t.fault;
+  const soft = t.mode !== 'idle' && (!t.motors_ready ? 'Mise en route des moteurs' : t.reasons.length && 'Vitesse limitée : ' + t.reasons.join(', ')) || low;
+  $('#alert').hidden = !(hard || soft); $('#alert').className = hard ? '' : 'soft'; $('#alert').textContent = hard || soft || '';
+  for (const [n, c] of Object.entries(t.cameras)) {
+    const e = $('#cap-' + n);
+    if (e) e.textContent = `${NAMES[n] ?? n} · ${c.online ? f(c.fps, 0) + ' images/s' : 'hors ligne'}`;
+  }
+  const v = t.servos.filter(Boolean), m = t.measured, o = t.odometry;
+  const rows = [
+    ['Vitesse', `${f(Math.hypot(m.vx, m.vy))} m/s`], ['Rotation', `${f(m.wz)} rad/s`],
+    ['Position sur la carte', `x ${f(t.pose.x)} · y ${f(t.pose.y)} m`], ['Cap', `${f(t.pose.heading * 180 / Math.PI, 0)}°`],
+    ['Distance parcourue', `${f(o.distance, 1)} m`],
+    ['Moteurs', t.motors_ready && v.length ? `${f(Math.min(...v.map(x => x.voltage)), 1)} V · ${Math.max(...v.map(x => x.temperature))} °C` : 'coupés'],
+    ['Batterie moteurs', battery(t.batteries?.motor)], ['Batterie informatique', battery(t.batteries?.it)],
+    ['Boucle', `${f(t.loop.mean_ms, 1)} ms (max ${f(t.loop.max_ms, 0)})`],
+    ['Carte capteurs', s ? `v${s.firmware ?? '?'} · ${s.faults ? 'capteur en panne' : 'sans défaut'}` : 'absente'],
+  ];
+  $('#state').replaceChildren(...rows.flatMap(([k, x]) => {
+    const a = document.createElement('dt'), b = document.createElement('dd');
+    a.textContent = k; b.textContent = x; return [a, b];
+  }));
+  radar();
+  drawMap();
+}
+</script>
+</body>
+</html>

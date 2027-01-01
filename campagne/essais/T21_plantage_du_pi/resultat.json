@@ -1,0 +1,114 @@
+{
+ "criteres": [
+  {
+   "exigence": "SAF-008",
+   "description": "Vitesse avant l'incident (programme figé)",
+   "valeur": 0.2021,
+   "operateur": ">=",
+   "limite": 0.1,
+   "unite": "m/s",
+   "ok": true
+  },
+  {
+   "exigence": "SAF-009",
+   "description": "Délai de coupure (programme figé)",
+   "valeur": 260.0,
+   "operateur": "<=",
+   "limite": 300,
+   "unite": "ms",
+   "ok": true
+  },
+  {
+   "exigence": "SAF-008",
+   "description": "Vitesse finale (programme figé)",
+   "valeur": 0.0,
+   "operateur": "<=",
+   "limite": 0.01,
+   "unite": "m/s",
+   "ok": true
+  },
+  {
+   "exigence": "SAF-008",
+   "description": "Vitesse avant l'incident (programme tué)",
+   "valeur": 0.2004,
+   "operateur": ">=",
+   "limite": 0.1,
+   "unite": "m/s",
+   "ok": true
+  },
+  {
+   "exigence": "SAF-008",
+   "description": "Délai de coupure (programme tué)",
+   "valeur": 255.0,
+   "operateur": "<=",
+   "limite": 300,
+   "unite": "ms",
+   "ok": true
+  },
+  {
+   "exigence": "SAF-008",
+   "description": "Vitesse finale (programme tué)",
+   "valeur": 0.0,
+   "operateur": "<=",
+   "limite": 0.01,
+   "unite": "m/s",
+   "ok": true
+  },
+  {
+   "exigence": "CTL-002",
+   "description": "Mode après relance",
+   "valeur": "idle",
+   "operateur": "==",
+   "limite": "idle",
+   "unite": "",
+   "ok": true
+  },
+  {
+   "exigence": "INT-006",
+   "description": "MOTOR_EN après relance",
+   "valeur": false,
+   "operateur": "==",
+   "limite": false,
+   "unite": "",
+   "ok": true
+  }
+ ],
+ "mesures": {
+  "delais_ms": {
+   "suspend": 259.99999999999443,
+   "kill": 254.99999999999457
+  }
+ },
+ "notes": [
+  [
+   1.39,
+   "Exploration"
+  ],
+  [
+   3.4,
+   "Raspberry Pi : programme figé"
+  ],
+  [
+   5.49,
+   "Exploration"
+  ],
+  [
+   7.505,
+   "Raspberry Pi : programme tué"
+  ],
+  [
+   8.47,
+   "Relance automatique du programme"
+  ]
+ ],
+ "temps_reel": [
+  1.0,
+  0.999
+ ],
+ "titre": "Blocage puis arrêt brutal du programme du Pi",
+ "monde": "appartement",
+ "procedure": "En pleine marche, le programme du Raspberry Pi est figé, puis tué : la carte capteurs doit couper les moteurs.",
+ "verdict": "CONFORME",
+ "erreur": null,
+ "date": "2026-12-31 16:12"
+}

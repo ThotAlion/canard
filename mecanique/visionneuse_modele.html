@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Canard : maquette 3D</title><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#0a0c14;color:#e6e9f2;font:14px system-ui,sans-serif}
+#p{position:fixed;left:16px;top:16px;width:230px;padding:14px 16px;background:#121624;border:1px solid #2a3147;border-radius:8px}
+h1{font-size:16px;margin:0 0 10px} label{display:block;margin:8px 0} label span{float:right;color:#8f9ab8;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:#ffb01f} button{margin-top:8px;width:100%;padding:8px;background:#ffb01f;color:#14110a;border:0;border-radius:6px;font:600 14px system-ui;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid #35c4ff}
+</style></head><body>
+<div id="p"><h1>Canard</h1><div id="axes"></div>
+<label><input type="checkbox" id="peau" checked> Mousse et habillage</label>
+<button id="anim">Coin-coin</button></div>
+<script>
+const M=/*MODULES*/, D=/*DONNEES*/;
+const txt=k=>new TextDecoder().decode(Uint8Array.from(atob(M[k]),c=>c.charCodeAt(0)));
+const url=s=>URL.createObjectURL(new Blob([s],{type:'text/javascript'}));
+(async()=>{
+let t=txt('three'); if(M.core) t=t.replaceAll('./three.core.js',url(txt('core')));
+const ut=url(t), T=await import(ut), {OrbitControls}=await import(url(txt('orbit').replace(/from\s*['"]three['"]/g,`from '${ut}'`)));
+const R=new T.WebGLRenderer({antialias:true}); document.body.prepend(R.domElement); R.setPixelRatio(Math.min(devicePixelRatio,2)); R.toneMapping=T.ACESFilmicToneMapping;
+const S=new T.Scene(); S.background=new T.Color(0x0a0c14); const C=new T.PerspectiveCamera(32,1,10,6000); C.up.set(0,0,1); C.position.set(720,-560,360);
+const O=new OrbitControls(C,R.domElement); O.target.set(0,0,165); O.enableDamping=true;
+S.add(new T.HemisphereLight(0xcfd8ff,0x20222c,1.6)); for(const [x,y,z,c,i] of [[600,-400,700,0xfff1e0,2.6],[-500,-500,300,0xff3a90,1.6],[-300,600,400,0x40b0ff,2]]){const l=new T.DirectionalLight(c,i);l.position.set(x,y,z);S.add(l)}
+const g=new T.GridHelper(1000,20,0x35406a,0x1b2036); g.rotation.x=Math.PI/2; S.add(g);
+const mat={noir:[0x15171d,.5,0],graphite:[0x3a3f4b,.4,.6],acier:[0xb8bcc6,.3,.9],jaune:[0xffb01f,.5,0],orange:[0xff5a14,.4,0],cyan:[0x00a8ff,.3,0,1],magenta:[0xff0a78,.3,0,1],violet:[0xb010ff,.3,0,1],bleu:[0x2b3f86,.5,0],vert:[0x1f6b42,.6,0]}, mats={};
+for(const k in mat){const [c,r,m,e]=mat[k]; mats[k]=new T.MeshStandardMaterial({color:c,roughness:r,metalness:m,flatShading:true,side:T.DoubleSide}); if(e){mats[k].emissive.set(c);mats[k].emissiveIntensity=.75}}
+const G={}, peau=[], v=a=>new T.Vector3(...a);
+for(const k in D.parents) G[k]=new T.Group();
+for(const k in D.parents){const p=D.parents[k]; if(!p){S.add(G[k]);continue} const o=v(D.pivots[k][0]), po=D.pivots[p]?v(D.pivots[p][0]):v([0,0,0]); G[k].position.copy(o.clone().sub(po)); G[p].add(G[k])}
+for(const l of D.lots){const b=Uint8Array.from(atob(l.p),c=>c.charCodeAt(0)), q=new Int16Array(b.buffer), f=Float32Array.from(q,x=>x/20), geo=new T.BufferGeometry(); geo.setAttribute('position',new T.BufferAttribute(f,3)); geo.computeVertexNormals();
+ const m=new T.Mesh(geo,mats[l.c]); if(D.pivots[l.g]) m.position.copy(v(D.pivots[l.g][0])).negate(); G[l.g].add(m); if(l.k==='peau') peau.push(m)}
+const noms={lacet:'Tourner la tête',cou:'Incliner le cou',tete:'Hocher la tête',bec:'Ouvrir le bec'}, regle={}, axes=document.querySelector('#axes');
+const poser=(k,a)=>G[k].setRotationFromAxisAngle(v(D.pivots[k][1]),a*Math.PI/180);
+for(const k in noms){const [a,b]=D.courses[k], e=document.createElement('label'); e.innerHTML=`${noms[k]}<span>0°</span><input type="range" min="${a}" max="${b}" value="0">`; axes.append(e); const i=e.querySelector('input'), s=e.querySelector('span'); regle[k]=x=>{i.value=x;s.textContent=Math.round(x)+'°';poser(k,x)}; i.oninput=()=>{fin=0;regle[k](+i.value)}}
+document.querySelector('#peau').onchange=e=>peau.forEach(m=>m.visible=e.target.checked);
+let fin=0; document.querySelector('#anim').onclick=()=>fin=performance.now()+5200;
+const taille=()=>{R.setSize(innerWidth,innerHeight);C.aspect=innerWidth/innerHeight;C.updateProjectionMatrix()}; addEventListener('resize',taille); taille();
+R.setAnimationLoop(n=>{if(fin){const s=(fin-n)/1000; if(s<=0){fin=0;for(const k in regle)regle[k](0)} else {const e=Math.min(1,s,5.2-s); regle.lacet(35*e*Math.sin(n/420)); regle.cou(7*e*Math.sin(n/300)); regle.tete(9*e*Math.sin(n/210)); regle.bec(15*e*(1+Math.sin(n/75)))}} O.update(); R.render(S,C)});
+window.pret=true;
+})();
+</script></body></html>

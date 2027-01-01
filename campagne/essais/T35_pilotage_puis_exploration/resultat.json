@@ -1,0 +1,67 @@
+{
+ "criteres": [
+  {
+   "exigence": "CTL-014",
+   "description": "Rotation de la carte pendant les 2 min 30 d'exploration",
+   "valeur": 2.3344,
+   "operateur": "<=",
+   "limite": 3,
+   "unite": "°",
+   "ok": true
+  },
+  {
+   "exigence": "CTL-014",
+   "description": "Erreur de cap totale depuis le départ, rotations à pleine vitesse comprises",
+   "valeur": 4.6714,
+   "operateur": "<=",
+   "limite": 6,
+   "unite": "°",
+   "ok": true
+  },
+  {
+   "exigence": "CTL-014",
+   "description": "Erreur de position maximale",
+   "valeur": 0.1093,
+   "operateur": "<=",
+   "limite": 0.15,
+   "unite": "m",
+   "ok": true
+  }
+ ],
+ "mesures": {
+  "glissement_carte_deg": 2.3344364904916612,
+  "cap_max_pilotage_deg": 4.6713892536768284,
+  "cap_au_passage_deg": 0.1834467966693838,
+  "cap_max_exploration_deg": 3.3876083038415437,
+  "position_max_exploration_m": 0.1093403636927363,
+  "cap_odometrie_seule_max_deg": 9.131834401448154,
+  "cap_max_pilotage_hors_rotation_rapide_deg": 3.23636439155104,
+  "cap_par_30_s_deg": [
+   1.47,
+   1.92,
+   3.27,
+   3.39,
+   2.98
+  ]
+ },
+ "notes": [
+  [
+   2.795,
+   "Pilotage manuel avec de nombreuses rotations"
+  ],
+  [
+   46.175,
+   "Passage en exploration"
+  ]
+ ],
+ "temps_reel": [
+  1.0,
+  0.949
+ ],
+ "titre": "Passage du pilotage à l'exploration sans décalage de la carte",
+ "monde": "appartement",
+ "procedure": "Pilotage manuel d'une pièce à l'autre avec de nombreuses rotations, puis passage direct en exploration\npendant 2 min 30. Deux mesures : le glissement de la\ncarte pendant l'exploration (elle ne doit plus tourner après le passage) et l'erreur totale depuis le départ, qui comprend\nl'effet des rotations à pleine vitesse.",
+ "verdict": "CONFORME",
+ "erreur": null,
+ "date": "2026-12-31 17:16"
+}

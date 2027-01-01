@@ -1,0 +1,62 @@
+{
+ "criteres": [
+  {
+   "exigence": "CTL-004",
+   "description": "Durée effectuée",
+   "valeur": 600.145,
+   "operateur": ">=",
+   "limite": 600,
+   "unite": "s",
+   "ok": true
+  },
+  {
+   "exigence": "CTL-004",
+   "description": "Mode à la fin",
+   "valeur": "explore",
+   "operateur": "==",
+   "limite": "explore",
+   "unite": "",
+   "ok": true
+  },
+  {
+   "exigence": "CTL-004",
+   "description": "Chutes",
+   "valeur": 0,
+   "operateur": "==",
+   "limite": 0,
+   "unite": "",
+   "ok": true
+  },
+  {
+   "exigence": "CTL-004",
+   "description": "Contacts avec un obstacle visible",
+   "valeur": 0,
+   "operateur": "==",
+   "limite": 0,
+   "unite": "",
+   "ok": true
+  }
+ ],
+ "mesures": {
+  "chemin_m": 82.0,
+  "cases_de_50_cm_visitees": 38,
+  "contacts": [],
+  "contacts_visibles": []
+ },
+ "notes": [
+  [
+   1.035,
+   "Exploration autonome"
+  ]
+ ],
+ "temps_reel": [
+  1.0,
+  0.931
+ ],
+ "titre": "Exploration autonome de 10 minutes",
+ "monde": "appartement",
+ "procedure": "Exploration autonome de 10 min dans l'appartement. Un contact compte comme une faute si l'objet était\nvisible des télémètres : 100 mm de large au moins et présent à la hauteur des faisceaux (105 mm).",
+ "verdict": "CONFORME",
+ "erreur": null,
+ "date": "2026-12-31 16:33"
+}

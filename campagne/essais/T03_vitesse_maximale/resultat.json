@@ -1,0 +1,87 @@
+{
+ "criteres": [
+  {
+   "exigence": "INT-005",
+   "description": "XL-330 répondant en Dynamixel 2.0",
+   "valeur": 3,
+   "operateur": "==",
+   "limite": 3,
+   "unite": "",
+   "ok": true
+  },
+  {
+   "exigence": "MOB-004",
+   "description": "Vitesse établie en marche avant",
+   "valeur": 0.4593,
+   "operateur": ">=",
+   "limite": 0.44,
+   "unite": "m/s",
+   "ok": true
+  },
+  {
+   "exigence": "MOB-004",
+   "description": "Vitesse établie la plus faible des 8 directions",
+   "valeur": 0.3992,
+   "operateur": ">=",
+   "limite": 0.38,
+   "unite": "m/s",
+   "ok": true
+  }
+ ],
+ "mesures": {
+  "vitesse_m_s": {
+   "0": 0.45928647481341106,
+   "45": 0.41384542176060335,
+   "90": 0.3995393426573572,
+   "135": 0.3999894409041825,
+   "180": 0.4000413945914644,
+   "225": 0.3992369671399746,
+   "270": 0.3996461029166632,
+   "315": 0.40000290908813635
+  }
+ },
+ "notes": [
+  [
+   1.335,
+   "Direction 0° : vitesse maximale"
+  ],
+  [
+   4.9,
+   "Direction 45° : vitesse maximale"
+  ],
+  [
+   8.465,
+   "Direction 90° : vitesse maximale"
+  ],
+  [
+   12.07,
+   "Direction 135° : vitesse maximale"
+  ],
+  [
+   15.68,
+   "Direction 180° : vitesse maximale"
+  ],
+  [
+   19.29,
+   "Direction 225° : vitesse maximale"
+  ],
+  [
+   22.85,
+   "Direction 270° : vitesse maximale"
+  ],
+  [
+   26.465,
+   "Direction 315° : vitesse maximale"
+  ]
+ ],
+ "temps_reel": [
+  1.0,
+  0.999
+ ],
+ "titre": "Vitesse de translation maximale",
+ "monde": "banc",
+ "procedure": "Consigne de 0,46 m/s, maximum des moteurs, dans 8 directions ; la vitesse vraie est relevée en régime établi.",
+ "verdict": "CONFORME",
+ "erreur": null,
+ "date": "2026-12-31 16:19"
+}

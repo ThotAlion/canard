@@ -1,0 +1,10 @@
+{
+  "sensor_port": "tcp://127.0.0.1:5101",
+  "servo_port": "tcp://127.0.0.1:5102",
+  "cameras": {
+    "left": "http://127.0.0.1:8090/camera/left",
+    "right": "http://127.0.0.1:8090/camera/right"
+  },
+  "http_host": "127.0.0.1",
+  "http_port": 8080
+}

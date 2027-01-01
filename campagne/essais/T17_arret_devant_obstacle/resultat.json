@@ -1,0 +1,87 @@
+{
+ "criteres": [
+  {
+   "exigence": "SAF-004",
+   "description": "Distance minimale entre coque et mur",
+   "valeur": 52.7,
+   "operateur": ">=",
+   "limite": 40,
+   "unite": "mm",
+   "ok": true
+  },
+  {
+   "exigence": "SAF-004",
+   "description": "Collisions",
+   "valeur": 0,
+   "operateur": "==",
+   "limite": 0,
+   "unite": "",
+   "ok": true
+  },
+  {
+   "exigence": "SAF-004",
+   "description": "Vitesse finale maximale",
+   "valeur": 0.0005,
+   "operateur": "<=",
+   "limite": 0.02,
+   "unite": "m/s",
+   "ok": true
+  }
+ ],
+ "mesures": {
+  "distance_coque_mur_mm": {
+   "0": 64.6,
+   "11.25": 61.3,
+   "22.5": 52.7,
+   "33.75": 62.3,
+   "45": 64.1,
+   "135": 64.8,
+   "202.5": 52.7,
+   "270": 64.8
+  }
+ },
+ "notes": [
+  [
+   1.44,
+   "Mur à 0,46 m/s, robot orienté à 0°"
+  ],
+  [
+   5.8,
+   "Mur à 0,46 m/s, robot orienté à 11,25°"
+  ],
+  [
+   10.16,
+   "Mur à 0,46 m/s, robot orienté à 22,5°"
+  ],
+  [
+   14.53,
+   "Mur à 0,46 m/s, robot orienté à 33,75°"
+  ],
+  [
+   18.89,
+   "Mur à 0,46 m/s, robot orienté à 45°"
+  ],
+  [
+   23.29,
+   "Mur à 0,46 m/s, robot orienté à 135°"
+  ],
+  [
+   27.65,
+   "Mur à 0,46 m/s, robot orienté à 202,5°"
+  ],
+  [
+   32.05,
+   "Mur à 0,46 m/s, robot orienté à 270°"
+  ]
+ ],
+ "temps_reel": [
+  1.0,
+  0.999
+ ],
+ "titre": "Arrêt devant un mur",
+ "monde": "banc",
+ "procedure": "Course à 0,46 m/s vers un mur sous 8 orientations, y compris entre deux télémètres (22,5°).",
+ "verdict": "CONFORME",
+ "erreur": null,
+ "date": "2026-12-31 16:35"
+}

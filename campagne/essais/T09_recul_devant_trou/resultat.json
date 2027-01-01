@@ -1,0 +1,103 @@
+{
+ "criteres": [
+  {
+   "exigence": "SAF-002",
+   "description": "Directions mal traitées sur 12",
+   "valeur": 0,
+   "operateur": "==",
+   "limite": 0,
+   "unite": "",
+   "ok": true
+  },
+  {
+   "exigence": "SAF-002",
+   "description": "Rotation résiduelle",
+   "valeur": 0.0191,
+   "operateur": "<=",
+   "limite": 2,
+   "unite": "°",
+   "ok": true
+  }
+ ],
+ "mesures": {
+  "deplacement_mm": {
+   "0": 0.0,
+   "30": 0.0,
+   "60": 0.0,
+   "90": 0.0,
+   "120": 0.0,
+   "150": 105.1,
+   "180": 109.8,
+   "210": 106.5,
+   "240": 0.8,
+   "270": 0.5,
+   "300": 0.3,
+   "330": 0.2
+  },
+  "rotation_deg": 0.019120243946004745
+ },
+ "notes": [
+  [
+   1.745,
+   "Direction 0° par rapport au trou : refus attendu"
+  ],
+  [
+   3.24,
+   "Direction 30° par rapport au trou : refus attendu"
+  ],
+  [
+   4.74,
+   "Direction 60° par rapport au trou : refus attendu"
+  ],
+  [
+   6.23,
+   "Direction 90° par rapport au trou : refus attendu"
+  ],
+  [
+   7.71,
+   "Direction 120° par rapport au trou : refus attendu"
+  ],
+  [
+   9.21,
+   "Direction 150° par rapport au trou : recul attendu"
+  ],
+  [
+   10.7,
+   "Direction 180° par rapport au trou : recul attendu"
+  ],
+  [
+   12.205,
+   "Direction 210° par rapport au trou : recul attendu"
+  ],
+  [
+   13.705,
+   "Direction 240° par rapport au trou : refus attendu"
+  ],
+  [
+   15.195,
+   "Direction 270° par rapport au trou : refus attendu"
+  ],
+  [
+   16.69,
+   "Direction 300° par rapport au trou : refus attendu"
+  ],
+  [
+   18.18,
+   "Direction 330° par rapport au trou : refus attendu"
+  ],
+  [
+   19.67,
+   "Rotation : refus attendu"
+  ]
+ ],
+ "temps_reel": [
+  1.0,
+  0.995
+ ],
+ "titre": "Mouvements autorisés devant un trou",
+ "monde": "banc",
+ "procedure": "Robot arrêté face à la fosse : translations tentées dans 12 directions, puis rotation. Deux\ncapteurs de sol voient la fosse, à 30° de part et d'autre : seul un recul à 120° ou plus des deux doit être accepté.",
+ "verdict": "CONFORME",
+ "erreur": null,
+ "date": "2026-12-31 17:10"
+}

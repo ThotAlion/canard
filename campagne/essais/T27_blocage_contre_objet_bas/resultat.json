@@ -1,0 +1,74 @@
+{
+ "criteres": [
+  {
+   "exigence": "SAF-014",
+   "description": "Essais avec contact sur 3",
+   "valeur": 3,
+   "operateur": "==",
+   "limite": 3,
+   "unite": "",
+   "ok": true
+  },
+  {
+   "exigence": "SAF-014",
+   "description": "Reculs engagés sur 3",
+   "valeur": 3,
+   "operateur": "==",
+   "limite": 3,
+   "unite": "",
+   "ok": true
+  },
+  {
+   "exigence": "SAF-014",
+   "description": "Délai maximal entre contact et recul",
+   "valeur": 0.405,
+   "operateur": "<=",
+   "limite": 1,
+   "unite": "s",
+   "ok": true
+  }
+ ],
+ "mesures": {
+  "delais_s": [
+   0.40500000000003755,
+   0.3600000000001371,
+   0.36499999999950283
+  ]
+ },
+ "notes": [
+  [
+   1.28,
+   "Essai 1 : exploration vers la chaussure"
+  ],
+  [
+   3.215,
+   "Essai 1 : blocage détecté, recul"
+  ],
+  [
+   5.94,
+   "Essai 2 : exploration vers la chaussure"
+  ],
+  [
+   7.83,
+   "Essai 2 : blocage détecté, recul"
+  ],
+  [
+   10.6,
+   "Essai 3 : exploration vers la chaussure"
+  ],
+  [
+   12.495,
+   "Essai 3 : blocage détecté, recul"
+  ]
+ ],
+ "temps_reel": [
+  1.0,
+  0.999
+ ],
+ "titre": "Blocage contre un objet non vu",
+ "monde": "appartement",
+ "procedure": "En exploration, le robot part droit vers une chaussure de 90 mm de haut, sous les faisceaux des télémètres.",
+ "verdict": "CONFORME",
+ "erreur": null,
+ "date": "2026-12-31 16:39"
+}

@@ -1,0 +1,78 @@
+{
+ "criteres": [
+  {
+   "exigence": "MOB-007",
+   "description": "Orientations franchies sur 8",
+   "valeur": 8,
+   "operateur": "==",
+   "limite": 8,
+   "unite": "",
+   "ok": true
+  },
+  {
+   "exigence": "PER-008",
+   "description": "Fausses détections de trou",
+   "valeur": 0,
+   "operateur": "==",
+   "limite": 0,
+   "unite": "",
+   "ok": true
+  }
+ ],
+ "mesures": {
+  "franchis": 8,
+  "alertes": 0
+ },
+ "notes": [
+  [
+   1.73,
+   "Ressaut de 3 mm, robot orienté à 0°"
+  ],
+  [
+   5.79,
+   "Ressaut de 3 mm, robot orienté à 45°"
+  ],
+  [
+   9.61,
+   "Ressaut de 3 mm, robot orienté à 90°"
+  ],
+  [
+   13.405,
+   "Ressaut de 3 mm, robot orienté à 135°"
+  ],
+  [
+   17.215,
+   "Ressaut de 3 mm, robot orienté à 180°"
+  ],
+  [
+   21.065,
+   "Ressaut de 3 mm, robot orienté à 225°"
+  ],
+  [
+   24.895,
+   "Ressaut de 3 mm, robot orienté à 270°"
+  ],
+  [
+   28.725,
+   "Ressaut de 3 mm, robot orienté à 315°"
+  ],
+  [
+   33.165,
+   "Descente d'une plaque de 10 mm"
+  ],
+  [
+   38.19,
+   "Approche de la plaque de 10 mm"
+  ]
+ ],
+ "temps_reel": [
+  1.0,
+  0.986
+ ],
+ "titre": "Franchissement de ressauts sans fausse alerte",
+ "monde": "banc",
+ "procedure": "Montée sur une plaque de 3 mm à 0,2 m/s sous 8 orientations, puis passage sur une plaque de 10 mm :\nles capteurs de sol ne doivent signaler aucun trou.",
+ "verdict": "CONFORME",
+ "erreur": null,
+ "date": "2026-12-31 17:10"
+}

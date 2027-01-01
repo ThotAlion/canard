@@ -1,0 +1,199 @@
+{
+ "criteres": [
+  {
+   "exigence": "IHM-001",
+   "description": "Page servie (code HTTP)",
+   "valeur": 200,
+   "operateur": "==",
+   "limite": 200,
+   "unite": "",
+   "ok": true
+  },
+  {
+   "exigence": "IHM-007",
+   "description": "Touches donnant le bon mouvement sur 10",
+   "valeur": 10,
+   "operateur": "==",
+   "limite": 10,
+   "unite": "",
+   "ok": true
+  },
+  {
+   "exigence": "IHM-007",
+   "description": "Vitesse maximale après relâchement",
+   "valeur": 0.0026,
+   "operateur": "<=",
+   "limite": 0.01,
+   "unite": "m/s",
+   "ok": true
+  },
+  {
+   "exigence": "IHM-002",
+   "description": "Mode choisi depuis la page",
+   "valeur": "explore",
+   "operateur": "==",
+   "limite": "explore",
+   "unite": "",
+   "ok": true
+  },
+  {
+   "exigence": "IHM-002",
+   "description": "Arrêt d'urgence depuis la page",
+   "valeur": true,
+   "operateur": "==",
+   "limite": true,
+   "unite": "",
+   "ok": true
+  },
+  {
+   "exigence": "IHM-002",
+   "description": "Images de caméra affichées",
+   "valeur": 2,
+   "operateur": "==",
+   "limite": 2,
+   "unite": "",
+   "ok": true
+  },
+  {
+   "exigence": "IHM-002",
+   "description": "Erreurs JavaScript",
+   "valeur": 0,
+   "operateur": "==",
+   "limite": 0,
+   "unite": "",
+   "ok": true
+  },
+  {
+   "exigence": "IHM-003",
+   "description": "Cadence de la télémétrie",
+   "valeur": 16.8875,
+   "operateur": ">=",
+   "limite": 10,
+   "unite": "Hz",
+   "ok": true
+  }
+ ],
+ "mesures": {
+  "vitesse_apres_relachement": [
+   0.0023999837428266752,
+   0.001855604023675723,
+   0.001930830715133474,
+   0.001775079197799338,
+   0.0023516305415472883,
+   0.0021981507123957408,
+   0.0018442784675005476,
+   0.0017555532638480788,
+   0.002585123875219101,
+   0.0018512220908881902
+  ],
+  "erreurs_page": [],
+  "avant_m__gauche_m__rotation_deg": {
+   "↑": [
+    0.406,
+    0.0,
+    0.0
+   ],
+   "↓": [
+    -0.365,
+    0.0,
+    -0.0
+   ],
+   "←": [
+    -0.002,
+    -0.0,
+    124.5
+   ],
+   "→": [
+    -0.0,
+    -0.0,
+    -122.0
+   ],
+   "Z": [
+    0.406,
+    -0.007,
+    -1.0
+   ],
+   "S": [
+    -0.371,
+    0.0,
+    -0.0
+   ],
+   "Q": [
+    -0.002,
+    -0.0,
+    123.8
+   ],
+   "D": [
+    -0.0,
+    -0.0,
+    -126.0
+   ],
+   "A": [
+    0.011,
+    0.376,
+    -1.8
+   ],
+   "E": [
+    0.006,
+    -0.372,
+    1.0
+   ]
+  }
+ },
+ "notes": [
+  [
+   2.685,
+   "Touche ↑ : avancer"
+  ],
+  [
+   5.04,
+   "Touche ↓ : reculer"
+  ],
+  [
+   7.325,
+   "Touche ← : tourner sur place à gauche"
+  ],
+  [
+   9.61,
+   "Touche → : tourner sur place à droite"
+  ],
+  [
+   11.89,
+   "Touche Z : avancer"
+  ],
+  [
+   14.175,
+   "Touche S : reculer"
+  ],
+  [
+   16.46,
+   "Touche Q : tourner sur place à gauche"
+  ],
+  [
+   18.74,
+   "Touche D : tourner sur place à droite"
+  ],
+  [
+   21.02,
+   "Touche A : se décaler à gauche"
+  ],
+  [
+   23.31,
+   "Touche E : se décaler à droite"
+  ],
+  [
+   25.255,
+   "Exploration puis arrêt d'urgence depuis la page"
+  ]
+ ],
+ "temps_reel": [
+  1.0,
+  0.999
+ ],
+ "titre": "Pilotage web au clavier",
+ "monde": "banc",
+ "procedure": "Un vrai navigateur ouvre la page du robot, clique sur « Pilotage » et appuie sur les touches du clavier :\nflèches, puis Z, S, Q, D, A et E d'un clavier AZERTY.",
+ "verdict": "CONFORME",
+ "erreur": null,
+ "date": "2026-12-31 16:12"
+}

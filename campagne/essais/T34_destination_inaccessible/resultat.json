@@ -1,0 +1,120 @@
+{
+ "criteres": [
+  {
+   "exigence": "CTL-012",
+   "description": "État final",
+   "valeur": "failed",
+   "operateur": "==",
+   "limite": "failed",
+   "unite": "",
+   "ok": true
+  },
+  {
+   "exigence": "CTL-012",
+   "description": "Raison donnée à l'opérateur",
+   "valeur": true,
+   "operateur": "==",
+   "limite": true,
+   "unite": "",
+   "ok": true
+  },
+  {
+   "exigence": "CTL-012",
+   "description": "Contacts",
+   "valeur": 0,
+   "operateur": "==",
+   "limite": 0,
+   "unite": "",
+   "ok": true
+  },
+  {
+   "exigence": "CTL-012",
+   "description": "Vitesse après abandon",
+   "valeur": 0.0007,
+   "operateur": "<=",
+   "limite": 0.01,
+   "unite": "m/s",
+   "ok": true
+  },
+  {
+   "exigence": "CTL-012",
+   "description": "Vitesse 1 s après « Repos »",
+   "valeur": 0.0001,
+   "operateur": "<=",
+   "limite": 0.01,
+   "unite": "m/s",
+   "ok": true
+  },
+  {
+   "exigence": "CTL-012",
+   "description": "Trajet oublié après « Repos »",
+   "valeur": "idle",
+   "operateur": "==",
+   "limite": "idle",
+   "unite": "",
+   "ok": true
+  },
+  {
+   "exigence": "CTL-012",
+   "description": "Vitesse 1 s après « Arrêt d'urgence »",
+   "valeur": 0.0,
+   "operateur": "<=",
+   "limite": 0.01,
+   "unite": "m/s",
+   "ok": true
+  },
+  {
+   "exigence": "CTL-012",
+   "description": "Trajet oublié après « Arrêt d'urgence »",
+   "valeur": "idle",
+   "operateur": "==",
+   "limite": "idle",
+   "unite": "",
+   "ok": true
+  },
+  {
+   "exigence": "SAF-010",
+   "description": "Destination refusée sous arrêt d'urgence (code HTTP)",
+   "valeur": 409,
+   "operateur": "==",
+   "limite": 409,
+   "unite": "",
+   "ok": true
+  }
+ ],
+ "mesures": {
+  "etat": "failed",
+  "message": "aucun passage trouvé, trajet abandonné",
+  "duree": 33.81,
+  "chemin": 12.300164781622849,
+  "rotation": 18.32787397595784,
+  "ecart_cap_max": 4.195122829943956,
+  "vitesse_max": 0.46084374261351796,
+  "reculs": 0,
+  "contacts": 0
+ },
+ "notes": [
+  [
+   1.735,
+   "Destination derrière le mur"
+  ],
+  [
+   36.805,
+   "Trajet interrompu : Repos"
+  ],
+  [
+   38.32,
+   "Trajet interrompu : Arrêt d'urgence"
+  ]
+ ],
+ "temps_reel": [
+  0.997,
+  0.937
+ ],
+ "titre": "Destination inaccessible et annulation",
+ "monde": "banc",
+ "procedure": "Destination de l'autre côté d'un mur : le robot doit finir par renoncer en le disant, sans choc. Puis un\ntrajet normal est interrompu par le bouton Repos et un autre par l'arrêt d'urgence.",
+ "verdict": "CONFORME",
+ "erreur": null,
+ "date": "2026-12-31 16:41"
+}

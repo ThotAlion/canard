@@ -1,0 +1,105 @@
+{
+ "criteres": [
+  {
+   "exigence": "CTL-002",
+   "description": "Mode au démarrage",
+   "valeur": "idle",
+   "operateur": "==",
+   "limite": "idle",
+   "unite": "",
+   "ok": true
+  },
+  {
+   "exigence": "CTL-002",
+   "description": "Moteurs alimentés au démarrage",
+   "valeur": false,
+   "operateur": "==",
+   "limite": false,
+   "unite": "",
+   "ok": true
+  },
+  {
+   "exigence": "CTL-002",
+   "description": "Déplacement au démarrage",
+   "valeur": 0.0145,
+   "operateur": "<=",
+   "limite": 1,
+   "unite": "mm",
+   "ok": true
+  },
+  {
+   "exigence": "CTL-002",
+   "description": "Consigne au repos (code HTTP)",
+   "valeur": 409,
+   "operateur": "==",
+   "limite": 409,
+   "unite": "",
+   "ok": true
+  },
+  {
+   "exigence": "CTL-001",
+   "description": "Déplacement en teleop",
+   "valeur": 0.3649,
+   "operateur": ">=",
+   "limite": 0.2,
+   "unite": "m",
+   "ok": true
+  },
+  {
+   "exigence": "CTL-001",
+   "description": "Passage direct en explore",
+   "valeur": "explore",
+   "operateur": "==",
+   "limite": "explore",
+   "unite": "",
+   "ok": true
+  },
+  {
+   "exigence": "CTL-001",
+   "description": "Moteurs alimentés de retour en idle",
+   "valeur": false,
+   "operateur": "==",
+   "limite": false,
+   "unite": "",
+   "ok": true
+  },
+  {
+   "exigence": "CTL-001",
+   "description": "Mode inconnu refusé (code HTTP)",
+   "valeur": 400,
+   "operateur": "==",
+   "limite": 400,
+   "unite": "",
+   "ok": true
+  }
+ ],
+ "mesures": {},
+ "notes": [
+  [
+   0.745,
+   "Après démarrage : repos attendu"
+  ],
+  [
+   5.13,
+   "Mode teleop"
+  ],
+  [
+   7.185,
+   "Mode explore"
+  ],
+  [
+   10.195,
+   "Retour au mode idle : moteurs coupés"
+  ]
+ ],
+ "temps_reel": [
+  1.0,
+  0.999
+ ],
+ "titre": "Démarrage au repos et changements de mode",
+ "monde": "appartement",
+ "procedure": "Après démarrage, le robot reste au repos moteurs coupés et refuse les consignes ; puis passage par\nchaque mode.",
+ "verdict": "CONFORME",
+ "erreur": null,
+ "date": "2026-12-31 16:23"
+}

@@ -1,0 +1,25 @@
+.venv/
+node_modules/
+__pycache__/
+.pytest_cache/
+firmware/build/
+sim.log
+campagne/essais/*/trace.npz
+campagne/essais/*/journal.log
+firmware/build.log
+firmware/pico-sdk/
+.venv-*/
+
+# Réglages propres au poste (chemins absolus)
+.vscode/
+
+# Vidéos
+*.mp4
+*.avi
+*.mov
+*.mkv
+*.webm
+
+# Gros fichiers régénérables (voir mecanique/README.md)
+mecanique/canard.step
+mecanique/visionneuse.html

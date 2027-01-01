@@ -1,0 +1,53 @@
+{
+ "criteres": [
+  {
+   "exigence": "PER-009",
+   "description": "Débit de la caméra la plus lente",
+   "valeur": 12.1667,
+   "operateur": ">=",
+   "limite": 10,
+   "unite": "images/s",
+   "ok": true
+  },
+  {
+   "exigence": "PER-009",
+   "description": "Format des images",
+   "valeur": "[(640, 480)]",
+   "operateur": "==",
+   "limite": "[(640, 480)]",
+   "unite": "",
+   "ok": true
+  },
+  {
+   "exigence": "IHM-004",
+   "description": "Flux et images fixes disponibles",
+   "valeur": 2,
+   "operateur": "==",
+   "limite": 2,
+   "unite": "",
+   "ok": true
+  }
+ ],
+ "mesures": {
+  "images_par_s": {
+   "left": 12.166666666666666,
+   "right": 12.166666666666666
+  }
+ },
+ "notes": [
+  [
+   1.08,
+   "Lecture des flux MJPEG des deux caméras"
+  ]
+ ],
+ "temps_reel": [
+  1.0,
+  1.0
+ ],
+ "titre": "Images des deux caméras",
+ "monde": "appartement",
+ "procedure": "Débit et format des deux caméras pendant une exploration de 12 s, lus par l'API du robot.",
+ "verdict": "CONFORME",
+ "erreur": null,
+ "date": "2026-12-31 16:23"
+}

@@ -1,0 +1,105 @@
+{
+ "criteres": [
+  {
+   "exigence": "PER-003",
+   "description": "Âge maximal d'une mesure de couronne",
+   "valeur": 47.419,
+   "operateur": "<=",
+   "limite": 60,
+   "unite": "ms",
+   "ok": true
+  },
+  {
+   "exigence": "PER-006",
+   "description": "Âge maximal d'une mesure de sol",
+   "valeur": 15.8321,
+   "operateur": "<=",
+   "limite": 25,
+   "unite": "ms",
+   "ok": true
+  },
+  {
+   "exigence": "INT-004",
+   "description": "Cadence des trames, minimum",
+   "valeur": 50.0311,
+   "operateur": ">=",
+   "limite": 47.5,
+   "unite": "Hz",
+   "ok": true
+  },
+  {
+   "exigence": "INT-004",
+   "description": "Cadence des trames, maximum",
+   "valeur": 50.0311,
+   "operateur": "<=",
+   "limite": 52.5,
+   "unite": "Hz",
+   "ok": true
+  },
+  {
+   "exigence": "CTL-005",
+   "description": "Écart de la période moyenne à 20 ms",
+   "valeur": 0.0022,
+   "operateur": "<=",
+   "limite": 1,
+   "unite": "ms",
+   "ok": true
+  },
+  {
+   "exigence": "CTL-005",
+   "description": "99e centile de la période, au pire",
+   "valeur": 20.5795,
+   "operateur": "<=",
+   "limite": 30,
+   "unite": "ms",
+   "ok": true
+  },
+  {
+   "exigence": "SIM-007",
+   "description": "Facteur temps réel moyen",
+   "valeur": 1.0001,
+   "operateur": ">=",
+   "limite": 0.95,
+   "unite": "",
+   "ok": true
+  }
+ ],
+ "mesures": {
+  "age_max_ms": [
+   32.47311510536019,
+   33.66683004314473,
+   33.121546112430224,
+   47.41895934925742,
+   33.786958307049645,
+   32.626555411603476,
+   33.32059202104938,
+   33.43276451021666,
+   15.832062500001484,
+   15.801142499999514,
+   15.763726500000303,
+   15.726310500000181,
+   15.689142499999434,
+   15.804198499999984
+  ],
+  "trames_par_s": 50.03108292925525,
+  "boucle_max_ms": 48.770499881356955,
+  "trames_perdues": 0,
+  "erreurs_crc": 0
+ },
+ "notes": [
+  [
+   11.095,
+   "Exploration, relevé des cadences"
+  ]
+ ],
+ "temps_reel": [
+  1.0,
+  0.997
+ ],
+ "titre": "Cadences des capteurs, de l'UART et de la commande",
+ "monde": "appartement",
+ "procedure": "40 s d'exploration : cadence des trames UART, âge des mesures à l'émission, période de la boucle\nde commande et facteur temps réel.",
+ "verdict": "CONFORME",
+ "erreur": null,
+ "date": "2026-12-31 16:11"
+}

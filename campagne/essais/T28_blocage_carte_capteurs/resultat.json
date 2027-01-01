@@ -1,0 +1,69 @@
+{
+ "criteres": [
+  {
+   "exigence": "SAF-013",
+   "description": "Vitesse pendant le blocage",
+   "valeur": 0.0006,
+   "operateur": "<=",
+   "limite": 0.01,
+   "unite": "m/s",
+   "ok": true
+  },
+  {
+   "exigence": "SAF-013",
+   "description": "Délai de redémarrage",
+   "valeur": 0.8,
+   "operateur": "<=",
+   "limite": 1,
+   "unite": "s",
+   "ok": true
+  },
+  {
+   "exigence": "SAF-013",
+   "description": "Délai de rétablissement complet",
+   "valeur": 1.21,
+   "operateur": "<=",
+   "limite": 3,
+   "unite": "s",
+   "ok": true
+  },
+  {
+   "exigence": "SAF-013",
+   "description": "Vitesse après reprise",
+   "valeur": 0.2005,
+   "operateur": ">=",
+   "limite": 0.17,
+   "unite": "m/s",
+   "ok": true
+  }
+ ],
+ "mesures": {},
+ "notes": [
+  [
+   1.435,
+   "Marche à 0,2 m/s"
+  ],
+  [
+   3.47,
+   "Programme du RP2040 figé"
+  ],
+  [
+   4.27,
+   "Redémarrage par le chien de garde"
+  ],
+  [
+   4.68,
+   "Mesures rétablies : l'opérateur relance la marche"
+  ]
+ ],
+ "temps_reel": [
+  1.0,
+  1.0
+ ],
+ "titre": "Blocage du programme de la carte capteurs",
+ "monde": "banc",
+ "procedure": "Le programme du RP2040 est figé pendant la marche : le Pi doit s'arrêter, puis le chien de garde matériel\nredémarre la carte.",
+ "verdict": "CONFORME",
+ "erreur": null,
+ "date": "2026-12-31 16:12"
+}

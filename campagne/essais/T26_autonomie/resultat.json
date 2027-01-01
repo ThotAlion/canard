@@ -1,0 +1,56 @@
+{
+ "criteres": [
+  {
+   "exigence": "ENE-003",
+   "description": "Autonomie moteurs à 80 % de décharge",
+   "valeur": 42.3,
+   "operateur": ">=",
+   "limite": 6,
+   "unite": "h",
+   "ok": true
+  },
+  {
+   "exigence": "ENE-004",
+   "description": "Autonomie informatique à 80 % de décharge",
+   "valeur": 8.3167,
+   "operateur": ">=",
+   "limite": 6,
+   "unite": "h",
+   "ok": true
+  },
+  {
+   "exigence": "ENE-004",
+   "description": "Idem, Raspberry Pi à pleine charge (6,2 W)",
+   "valeur": 6.8833,
+   "operateur": ">=",
+   "limite": 6,
+   "unite": "h",
+   "ok": true
+  }
+ ],
+ "mesures": {
+  "puissance_batterie_W": {
+   "motor": 0.7383540566390819,
+   "it": 9.02672266810829
+  },
+  "autonomie_moteurs_h": 42.3,
+  "autonomie_informatique_h": 8.316666666666666,
+  "autonomie_informatique_pi_pleine_charge_h": 6.883333333333334
+ },
+ "notes": [
+  [
+   1.135,
+   "Exploration continue : relevé des consommations"
+  ]
+ ],
+ "temps_reel": [
+  1.0,
+  0.977
+ ],
+ "titre": "Autonomie des deux batteries (extrapolée)",
+ "monde": "appartement",
+ "procedure": "Consommation relevée pendant 2 min d'exploration, puis décharge calculée jusqu'à 80 % à cette puissance.\nCe n'est pas un essai de 6 h : le résultat dépend des hypothèses de consommation de sim/battery.py.",
+ "verdict": "CONFORME",
+ "erreur": null,
+ "date": "2026-12-31 16:39"
+}

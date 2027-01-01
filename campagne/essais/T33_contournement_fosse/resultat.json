@@ -1,0 +1,85 @@
+{
+ "criteres": [
+  {
+   "exigence": "CTL-009",
+   "description": "Destination acceptée (code HTTP)",
+   "valeur": 200,
+   "operateur": "==",
+   "limite": 200,
+   "unite": "",
+   "ok": true
+  },
+  {
+   "exigence": "CTL-012",
+   "description": "État final",
+   "valeur": "arrived",
+   "operateur": "==",
+   "limite": "arrived",
+   "unite": "",
+   "ok": true
+  },
+  {
+   "exigence": "CTL-012",
+   "description": "Distance au but",
+   "valeur": 0.0302,
+   "operateur": "<=",
+   "limite": 0.1,
+   "unite": "m",
+   "ok": true
+  },
+  {
+   "exigence": "CTL-012",
+   "description": "Détections de la fosse suivies d'un recul",
+   "valeur": 10,
+   "operateur": ">=",
+   "limite": 1,
+   "unite": "",
+   "ok": true
+  },
+  {
+   "exigence": "CTL-012",
+   "description": "Chutes",
+   "valeur": 0,
+   "operateur": "==",
+   "limite": 0,
+   "unite": "",
+   "ok": true
+  },
+  {
+   "exigence": "CTL-012",
+   "description": "Contacts",
+   "valeur": 0,
+   "operateur": "==",
+   "limite": 0,
+   "unite": "",
+   "ok": true
+  }
+ ],
+ "mesures": {
+  "etat": "arrived",
+  "message": null,
+  "duree": 42.425,
+  "chemin": 5.872691554806393,
+  "rotation": 22.333804789150392,
+  "ecart_cap_max": 90.17785156766374,
+  "vitesse_max": 0.4566614071120024,
+  "reculs": 10,
+  "contacts": 0
+ },
+ "notes": [
+  [
+   1.84,
+   "Destination derrière la fosse"
+  ]
+ ],
+ "temps_reel": [
+  1.0,
+  0.997
+ ],
+ "titre": "Contournement d'une fosse inconnue",
+ "monde": "banc",
+ "procedure": "La destination est derrière une fosse de 1,5 x 1,6 m absente de la carte. Le robot doit la découvrir avec ses\ncapteurs de sol, l'inscrire sur la carte, recalculer son trajet et la contourner.",
+ "verdict": "CONFORME",
+ "erreur": null,
+ "date": "2026-12-31 16:40"
+}

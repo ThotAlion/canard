@@ -1,0 +1,85 @@
+{
+ "criteres": [
+  {
+   "exigence": "ENE-005",
+   "description": "Erreur de tension",
+   "valeur": 0.0,
+   "operateur": "<=",
+   "limite": 2,
+   "unite": "%",
+   "ok": true
+  },
+  {
+   "exigence": "ENE-006",
+   "description": "Alerte de batterie faible",
+   "valeur": true,
+   "operateur": "==",
+   "limite": true,
+   "unite": "",
+   "ok": true
+  },
+  {
+   "exigence": "ENE-006",
+   "description": "Mode conservé sous alerte",
+   "valeur": "explore",
+   "operateur": "==",
+   "limite": "explore",
+   "unite": "",
+   "ok": true
+  },
+  {
+   "exigence": "ENE-007",
+   "description": "Délai avant arrêt",
+   "valeur": 2.03,
+   "operateur": "<=",
+   "limite": 3,
+   "unite": "s",
+   "ok": true
+  },
+  {
+   "exigence": "ENE-007",
+   "description": "Vitesse finale",
+   "valeur": 0.0,
+   "operateur": "<=",
+   "limite": 0.01,
+   "unite": "m/s",
+   "ok": true
+  },
+  {
+   "exigence": "ENE-007",
+   "description": "Remise en marche refusée (code HTTP)",
+   "valeur": 409,
+   "operateur": "==",
+   "limite": 409,
+   "unite": "",
+   "ok": true
+  }
+ ],
+ "mesures": {
+  "defaut": "batterie vide : informatique"
+ },
+ "notes": [
+  [
+   1.1,
+   "Exploration, batterie informatique pleine"
+  ],
+  [
+   3.11,
+   "Batterie informatique faible : alerte attendue"
+  ],
+  [
+   5.12,
+   "Batterie informatique vide : arrêt attendu"
+  ]
+ ],
+ "temps_reel": [
+  1.0,
+  0.999
+ ],
+ "titre": "Batterie informatique faible puis vide",
+ "monde": "appartement",
+ "procedure": "La batterie informatique devient faible, puis vide, pendant une exploration. La commande d'extinction du\nsystème est vérifiée par test unitaire.",
+ "verdict": "CONFORME",
+ "erreur": null,
+ "date": "2026-12-31 16:37"
+}

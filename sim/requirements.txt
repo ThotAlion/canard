@@ -1,0 +1,9 @@
+-r ../robot/requirements.txt
+mujoco>=4.2,<5
+numpy>=2.3
+pillow>=11
+ninja>=1.12
+pytest>=8
+psutil>=6
+imageio-ffmpeg>=0.5
+playwright>=1.50

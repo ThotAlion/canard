@@ -1,0 +1,1 @@
+{"name":"canard-rp2040-emulator","private":true,"type":"module","dependencies":{"rp2040js":"1.4.4","three":"0.188.0"}}

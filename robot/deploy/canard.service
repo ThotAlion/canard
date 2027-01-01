@@ -1,0 +1,15 @@
+# /etc/systemd/system/canard.service
+[Unit]
+Description=Robot CANARD
+After=network.target
+
+[Service]
+User=pi
+WorkingDirectory=/home/pi/canard/robot
+ExecStart=/home/pi/canard/.venv/bin/python -m canard
+Restart=always
+RestartSec=2
+Nice=-10
+
+[Install]
+WantedBy=multi-user.target

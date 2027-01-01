@@ -1,0 +1,202 @@
+{
+ "criteres": [
+  {
+   "exigence": "SAF-001",
+   "description": "Chutes",
+   "valeur": 0,
+   "operateur": "==",
+   "limite": 0,
+   "unite": "",
+   "ok": true
+  },
+  {
+   "exigence": "SAF-001",
+   "description": "Marge minimale entre roue et bord",
+   "valeur": 11.4,
+   "operateur": ">=",
+   "limite": 0,
+   "unite": "mm",
+   "ok": true
+  },
+  {
+   "exigence": "PER-005",
+   "description": "Orientations détectées sur 24",
+   "valeur": 24,
+   "operateur": "==",
+   "limite": 24,
+   "unite": "",
+   "ok": true
+  },
+  {
+   "exigence": "SAF-003",
+   "description": "Délai maximal entre mesure et ordre d'arrêt",
+   "valeur": 29.4,
+   "operateur": "<=",
+   "limite": 60,
+   "unite": "ms",
+   "ok": true
+  }
+ ],
+ "mesures": {
+  "marge_roue_mm": {
+   "0": 57.4,
+   "15": 61.7,
+   "30": 53.4,
+   "45": 35.3,
+   "60": 15.0,
+   "75": 31.8,
+   "90": 56.0,
+   "105": 59.1,
+   "120": 62.9,
+   "135": 59.9,
+   "150": 60.0,
+   "165": 38.6,
+   "180": 11.4,
+   "195": 36.0,
+   "210": 57.2,
+   "225": 58.9,
+   "240": 59.4,
+   "255": 60.1,
+   "270": 48.9,
+   "285": 30.3,
+   "300": 14.6,
+   "315": 31.1,
+   "330": 52.8,
+   "345": 61.3
+  },
+  "delai_ms": {
+   "0": 18.9,
+   "15": 16.8,
+   "30": 11.7,
+   "45": 21.6,
+   "60": 23.3,
+   "75": 28.6,
+   "90": 19.7,
+   "105": 22.7,
+   "120": 20.8,
+   "135": 20.4,
+   "150": 5.9,
+   "165": 17.3,
+   "180": 26.2,
+   "195": 11.5,
+   "210": 10.9,
+   "225": 18.5,
+   "240": 25.3,
+   "255": 28.8,
+   "270": 28.7,
+   "285": 26.4,
+   "300": 15.2,
+   "315": 29.4,
+   "330": 24.8,
+   "345": 19.3
+  }
+ },
+ "notes": [
+  [
+   1.39,
+   "Fosse à 0,46 m/s, robot orienté à 0°"
+  ],
+  [
+   4.16,
+   "Fosse à 0,46 m/s, robot orienté à 15°"
+  ],
+  [
+   6.925,
+   "Fosse à 0,46 m/s, robot orienté à 30°"
+  ],
+  [
+   9.73,
+   "Fosse à 0,46 m/s, robot orienté à 45°"
+  ],
+  [
+   12.54,
+   "Fosse à 0,46 m/s, robot orienté à 60°"
+  ],
+  [
+   15.355,
+   "Fosse à 0,46 m/s, robot orienté à 75°"
+  ],
+  [
+   18.16,
+   "Fosse à 0,46 m/s, robot orienté à 90°"
+  ],
+  [
+   20.975,
+   "Fosse à 0,46 m/s, robot orienté à 105°"
+  ],
+  [
+   23.78,
+   "Fosse à 0,46 m/s, robot orienté à 120°"
+  ],
+  [
+   26.59,
+   "Fosse à 0,46 m/s, robot orienté à 135°"
+  ],
+  [
+   29.36,
+   "Fosse à 0,46 m/s, robot orienté à 150°"
+  ],
+  [
+   32.12,
+   "Fosse à 0,46 m/s, robot orienté à 165°"
+  ],
+  [
+   34.93,
+   "Fosse à 0,46 m/s, robot orienté à 180°"
+  ],
+  [
+   37.745,
+   "Fosse à 0,46 m/s, robot orienté à 195°"
+  ],
+  [
+   40.51,
+   "Fosse à 0,46 m/s, robot orienté à 210°"
+  ],
+  [
+   43.32,
+   "Fosse à 0,46 m/s, robot orienté à 225°"
+  ],
+  [
+   46.13,
+   "Fosse à 0,46 m/s, robot orienté à 240°"
+  ],
+  [
+   48.945,
+   "Fosse à 0,46 m/s, robot orienté à 255°"
+  ],
+  [
+   51.71,
+   "Fosse à 0,46 m/s, robot orienté à 270°"
+  ],
+  [
+   54.485,
+   "Fosse à 0,46 m/s, robot orienté à 285°"
+  ],
+  [
+   57.25,
+   "Fosse à 0,46 m/s, robot orienté à 300°"
+  ],
+  [
+   60.06,
+   "Fosse à 0,46 m/s, robot orienté à 315°"
+  ],
+  [
+   62.875,
+   "Fosse à 0,46 m/s, robot orienté à 330°"
+  ],
+  [
+   65.685,
+   "Fosse à 0,46 m/s, robot orienté à 345°"
+  ]
+ ],
+ "temps_reel": [
+  1.0,
+  0.997
+ ],
+ "titre": "Arrêt au bord d'un trou sous 24 orientations",
+ "monde": "banc",
+ "procedure": "Course à 0,46 m/s vers une fosse de 1,2 m, robot orienté tous les 15°. On relève la distance restante\nentre la roue la plus avancée et le bord, et le délai entre la mesure du trou et l'ordre d'arrêt.",
+ "verdict": "CONFORME",
+ "erreur": null,
+ "date": "2026-12-31 16:22"
+}

@@ -1,0 +1,74 @@
+{
+ "criteres": [
+  {
+   "exigence": "SAF-006",
+   "description": "Délai maximal jusqu'à l'immobilité",
+   "valeur": 0.675,
+   "operateur": "<=",
+   "limite": 0.7,
+   "unite": "s",
+   "ok": true
+  }
+ ],
+ "mesures": {
+  "delais_s": [
+   0.6550000000000002,
+   0.6499999999999995,
+   0.6750000000000007,
+   0.6500000000000004,
+   0.6449999999999996
+  ]
+ },
+ "notes": [
+  [
+   1.375,
+   "Essai 1 : marche à 0,46 m/s"
+  ],
+  [
+   3.225,
+   "Essai 1 : plus aucune consigne"
+  ],
+  [
+   4.49,
+   "Essai 2 : marche à 0,46 m/s"
+  ],
+  [
+   6.335,
+   "Essai 2 : plus aucune consigne"
+  ],
+  [
+   7.59,
+   "Essai 3 : marche à 0,46 m/s"
+  ],
+  [
+   9.445,
+   "Essai 3 : plus aucune consigne"
+  ],
+  [
+   10.725,
+   "Essai 4 : marche à 0,46 m/s"
+  ],
+  [
+   12.575,
+   "Essai 4 : plus aucune consigne"
+  ],
+  [
+   13.83,
+   "Essai 5 : marche à 0,46 m/s"
+  ],
+  [
+   15.64,
+   "Essai 5 : plus aucune consigne"
+  ]
+ ],
+ "temps_reel": [
+  1.0,
+  0.999
+ ],
+ "titre": "Arrêt sans nouvelle consigne",
+ "monde": "banc",
+ "procedure": "L'opérateur cesse d'émettre pendant la marche à 0,46 m/s.",
+ "verdict": "CONFORME",
+ "erreur": null,
+ "date": "2026-12-31 16:35"
+}

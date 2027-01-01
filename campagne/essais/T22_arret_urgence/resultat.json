@@ -1,0 +1,78 @@
+{
+ "criteres": [
+  {
+   "exigence": "SAF-010",
+   "description": "Délai de coupure des moteurs",
+   "valeur": 15.0,
+   "operateur": "<=",
+   "limite": 100,
+   "unite": "ms",
+   "ok": true
+  },
+  {
+   "exigence": "SAF-010",
+   "description": "Codes HTTP des commandes verrouillées",
+   "valeur": "[409]",
+   "operateur": "==",
+   "limite": "[409]",
+   "unite": "",
+   "ok": true
+  },
+  {
+   "exigence": "SAF-010",
+   "description": "Vitesse sous arrêt d'urgence",
+   "valeur": 0.0,
+   "operateur": "<=",
+   "limite": 0.01,
+   "unite": "m/s",
+   "ok": true
+  },
+  {
+   "exigence": "SAF-010",
+   "description": "Moteurs alimentés par le seul réarmement",
+   "valeur": false,
+   "operateur": "==",
+   "limite": false,
+   "unite": "",
+   "ok": true
+  },
+  {
+   "exigence": "SAF-010",
+   "description": "Vitesse après réarmement",
+   "valeur": 0.2007,
+   "operateur": ">=",
+   "limite": 0.17,
+   "unite": "m/s",
+   "ok": true
+  }
+ ],
+ "mesures": {},
+ "notes": [
+  [
+   1.405,
+   "Marche à 0,46 m/s"
+  ],
+  [
+   3.415,
+   "Arrêt d'urgence"
+  ],
+  [
+   4.425,
+   "Commandes refusées tant que l'arrêt est verrouillé"
+  ],
+  [
+   6.355,
+   "Réarmé : la marche reprend"
+  ]
+ ],
+ "temps_reel": [
+  1.0,
+  0.999
+ ],
+ "titre": "Arrêt d'urgence et réarmement",
+ "monde": "banc",
+ "procedure": "Arrêt d'urgence pendant la marche, tentatives de reprise, puis réarmement.",
+ "verdict": "CONFORME",
+ "erreur": null,
+ "date": "2026-12-31 16:36"
+}

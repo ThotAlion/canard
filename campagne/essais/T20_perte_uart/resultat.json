@@ -1,0 +1,86 @@
+{
+ "criteres": [
+  {
+   "exigence": "SAF-007",
+   "description": "Délai maximal d'arrêt",
+   "valeur": 210.0,
+   "operateur": "<=",
+   "limite": 300,
+   "unite": "ms",
+   "ok": true
+  },
+  {
+   "exigence": "SAF-007",
+   "description": "Vitesse 1,2 s après la coupure",
+   "valeur": 0.0,
+   "operateur": "<=",
+   "limite": 0.01,
+   "unite": "m/s",
+   "ok": true
+  },
+  {
+   "exigence": "SAF-008",
+   "description": "Moteurs alimentés sans battement de cœur",
+   "valeur": false,
+   "operateur": "==",
+   "limite": false,
+   "unite": "",
+   "ok": true
+  }
+ ],
+ "mesures": {
+  "delais_ms": [
+   209.99999999995066,
+   199.99999999985897,
+   210.00000000047336
+  ]
+ },
+ "notes": [
+  [
+   1.335,
+   "Essai 1 : marche à 0,46 m/s"
+  ],
+  [
+   3.145,
+   "Essai 1 : UART débranché"
+  ],
+  [
+   4.405,
+   "Essai 1 : UART rebranché"
+  ],
+  [
+   5.65,
+   "Essai 2 : marche à 0,46 m/s"
+  ],
+  [
+   7.465,
+   "Essai 2 : UART débranché"
+  ],
+  [
+   8.695,
+   "Essai 2 : UART rebranché"
+  ],
+  [
+   9.92,
+   "Essai 3 : marche à 0,46 m/s"
+  ],
+  [
+   11.775,
+   "Essai 3 : UART débranché"
+  ],
+  [
+   13.005,
+   "Essai 3 : UART rebranché"
+  ]
+ ],
+ "temps_reel": [
+  1.0,
+  1.0
+ ],
+ "titre": "Coupure de l'UART en marche",
+ "monde": "banc",
+ "procedure": "La liaison entre le Raspberry Pi et la carte capteurs est débranchée pendant la marche.",
+ "verdict": "CONFORME",
+ "erreur": null,
+ "date": "2026-12-31 16:36"
+}

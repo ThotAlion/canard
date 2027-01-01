@@ -1,0 +1,146 @@
+{
+ "masse_g": 2031.1569345204286,
+ "cg_mm": [
+  8.782085613150414,
+  -4.830038259568355,
+  102.85797091592677
+ ],
+ "masse_tete_g": 101.65946120673622,
+ "masses_par_procede_g": {
+  "laser": 376.0949513299654,
+  "achat": 1305.9999999999995,
+  "impression": 64.79469948937853,
+  "mousse": 84.3440462523636,
+  "eva": 19.923237448721096
+ },
+ "couples_Nm": {
+  "cou": 0.058395471154323295,
+  "tete": 0.04191277323143271,
+  "bec": 0.0027193418401542466
+ },
+ "rayon_salut_mm": 176.8169394743483,
+ "freinage_limite_m_s2": 3.4542557759126407,
+ "puissance_moteurs_W": 4.362505894787265,
+ "criteres": [
+  [
+   "MEC-003",
+   "Pièces qui se traversent (posture de roulage et course du cou)",
+   0,
+   "<=",
+   0,
+   ""
+  ],
+  [
+   "MEC-002",
+   "Pièces dans le champ des 14 télémètres",
+   0,
+   "<=",
+   0,
+   ""
+  ],
+  [
+   "MEC-001",
+   "Rayon maximal du corps, sous z 171 (E1/1 Jupe)",
+   119.5,
+   "<=",
+   120.0,
+   "mm"
+  ],
+  [
+   "MEC-001",
+   "Demi-largeur maximale",
+   119.5,
+   "<=",
+   120.0,
+   "mm"
+  ],
+  [
+   "MEC-001",
+   "Rayon maximal en roulant, tête et queue comprises (I6/1 Demi-bec supérieur)",
+   159.993,
+   "<=",
+   160.0,
+   "mm"
+  ],
+  [
+   "MEC-001",
+   "Hauteur maximale en roulant",
+   342.997,
+   "<=",
+   350.0,
+   "mm"
+  ],
+  [
+   "MEC-001",
+   "Rayon maximal, cou tourné de 60°",
+   147.875,
+   "<=",
+   160.0,
+   "mm"
+  ],
+  [
+   "MEC-007",
+   "Garde au sol",
+   30.0,
+   ">=",
+   25,
+   "mm"
+  ],
+  [
+   "MEC-004",
+   "Masse totale",
+   2.031,
+   "<=",
+   2.6,
+   "kg"
+  ],
+  [
+   "MEC-004",
+   "Marge au basculement en freinant à 1.2 m/s²",
+   23.636,
+   ">=",
+   20,
+   "mm"
+  ],
+  [
+   "MEC-004",
+   "Marge au basculement à l'arrêt, cou tendu vers l'avant",
+   34.281,
+   ">=",
+   20,
+   "mm"
+  ],
+  [
+   "MEC-005",
+   "Couple de maintien, axe « cou », en part du couple de blocage",
+   11.23,
+   "<=",
+   20,
+   "%"
+  ],
+  [
+   "MEC-005",
+   "Couple de maintien, axe « tete », en part du couple de blocage",
+   8.06,
+   "<=",
+   20,
+   "%"
+  ],
+  [
+   "MEC-005",
+   "Couple de maintien, axe « bec », en part du couple de blocage",
+   0.523,
+   "<=",
+   20,
+   "%"
+  ],
+  [
+   "ENE-003",
+   "Autonomie de la batterie moteurs avec cou et éclairage",
+   6.785,
+   ">=",
+   6,
+   "h"
+  ]
+ ]
+}

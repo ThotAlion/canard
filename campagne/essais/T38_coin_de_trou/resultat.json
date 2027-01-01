@@ -1,0 +1,78 @@
+{
+ "criteres": [
+  {
+   "exigence": "SAF-001",
+   "description": "Chutes d'une roue sur 8 passages",
+   "valeur": 0,
+   "operateur": "==",
+   "limite": 0,
+   "unite": "",
+   "ok": true
+  },
+  {
+   "exigence": "SAF-001",
+   "description": "Dépassement maximal d'une roue au-delà du bord",
+   "valeur": -43.7,
+   "operateur": "<=",
+   "limite": 0,
+   "unite": "mm",
+   "ok": true
+  }
+ ],
+ "mesures": {
+  "depassement_mm": {
+   "0.2 m/s, 40 mm": -73.1,
+   "0.2 m/s, 55 mm": -73.4,
+   "0.2 m/s, 70 mm": -72.4,
+   "0.2 m/s, 85 mm": -73.1,
+   "0.46 m/s, 40 mm": -43.7,
+   "0.46 m/s, 55 mm": -50.2,
+   "0.46 m/s, 70 mm": -51.8,
+   "0.46 m/s, 85 mm": -51.2
+  }
+ },
+ "notes": [
+  [
+   1.405,
+   "Coin de la fosse à 0,20 m/s, centre du robot à 40 mm du bord"
+  ],
+  [
+   4.825,
+   "Coin de la fosse à 0,20 m/s, centre du robot à 55 mm du bord"
+  ],
+  [
+   8.23,
+   "Coin de la fosse à 0,20 m/s, centre du robot à 70 mm du bord"
+  ],
+  [
+   11.625,
+   "Coin de la fosse à 0,20 m/s, centre du robot à 85 mm du bord"
+  ],
+  [
+   14.995,
+   "Coin de la fosse à 0,46 m/s, centre du robot à 40 mm du bord"
+  ],
+  [
+   17.215,
+   "Coin de la fosse à 0,46 m/s, centre du robot à 55 mm du bord"
+  ],
+  [
+   19.425,
+   "Coin de la fosse à 0,46 m/s, centre du robot à 70 mm du bord"
+  ],
+  [
+   21.645,
+   "Coin de la fosse à 0,46 m/s, centre du robot à 85 mm du bord"
+  ]
+ ],
+ "temps_reel": [
+  0.998,
+  0.988
+ ],
+ "titre": "Arrêt au coin d'un trou",
+ "monde": "banc",
+ "procedure": "Le robot longe une fosse en biais (20°), tête en avant, et aborde son coin. On relève de combien une roue dépasse\nle bord, pour quatre passages plus ou moins près du coin, à la vitesse d'exploration et à la vitesse maximale.",
+ "verdict": "CONFORME",
+ "erreur": null,
+ "date": "2026-12-31 16:50"
+}

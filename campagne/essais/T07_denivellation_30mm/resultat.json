@@ -1,0 +1,98 @@
+{
+ "criteres": [
+  {
+   "exigence": "PER-004",
+   "description": "Passages détectés sur 12",
+   "valeur": 12,
+   "operateur": "==",
+   "limite": 12,
+   "unite": "",
+   "ok": true
+  },
+  {
+   "exigence": "PER-004",
+   "description": "Marge minimale entre roue et bord à l'arrêt",
+   "valeur": 35.6,
+   "operateur": ">=",
+   "limite": 0,
+   "unite": "mm",
+   "ok": true
+  }
+ ],
+ "mesures": {
+  "marge_roue_mm": {
+   "0": 80.9,
+   "30": 74.5,
+   "60": 35.6,
+   "90": 74.9,
+   "120": 81.4,
+   "150": 74.4,
+   "180": 36.5,
+   "210": 75.2,
+   "240": 84.6,
+   "270": 74.3,
+   "300": 36.2,
+   "330": 74.7
+  }
+ },
+ "notes": [
+  [
+   1.485,
+   "Creux de 30 mm, robot orienté à 0°"
+  ],
+  [
+   4.445,
+   "Creux de 30 mm, robot orienté à 30°"
+  ],
+  [
+   7.41,
+   "Creux de 30 mm, robot orienté à 60°"
+  ],
+  [
+   10.38,
+   "Creux de 30 mm, robot orienté à 90°"
+  ],
+  [
+   13.345,
+   "Creux de 30 mm, robot orienté à 120°"
+  ],
+  [
+   16.31,
+   "Creux de 30 mm, robot orienté à 150°"
+  ],
+  [
+   19.27,
+   "Creux de 30 mm, robot orienté à 180°"
+  ],
+  [
+   22.275,
+   "Creux de 30 mm, robot orienté à 210°"
+  ],
+  [
+   25.235,
+   "Creux de 30 mm, robot orienté à 240°"
+  ],
+  [
+   28.205,
+   "Creux de 30 mm, robot orienté à 270°"
+  ],
+  [
+   31.175,
+   "Creux de 30 mm, robot orienté à 300°"
+  ],
+  [
+   34.185,
+   "Creux de 30 mm, robot orienté à 330°"
+  ]
+ ],
+ "temps_reel": [
+  1.0,
+  0.997
+ ],
+ "titre": "Détection d'une dénivellation de 30 mm",
+ "monde": "banc",
+ "procedure": "Approche d'un creux de 30 mm à 0,2 m/s sous 12 orientations : il doit être détecté à chaque fois.",
+ "verdict": "CONFORME",
+ "erreur": null,
+ "date": "2026-12-31 16:21"
+}

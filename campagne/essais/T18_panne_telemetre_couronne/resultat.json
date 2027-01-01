@@ -1,0 +1,49 @@
+{
+ "criteres": [
+  {
+   "exigence": "SAF-005",
+   "description": "Vitesse maximale vers le secteur en panne",
+   "valeur": 0.1014,
+   "operateur": "<=",
+   "limite": 0.105,
+   "unite": "m/s",
+   "ok": true
+  },
+  {
+   "exigence": "SAF-005",
+   "description": "Vitesse dans l'autre sens (0,40 m/s au plus hors marche avant)",
+   "valeur": 0.4004,
+   "operateur": ">=",
+   "limite": 0.38,
+   "unite": "m/s",
+   "ok": true
+  }
+ ],
+ "mesures": {
+  "vitesse_normale": 0.4584548377942097
+ },
+ "notes": [
+  [
+   1.675,
+   "Marche avant à 0,46 m/s"
+  ],
+  [
+   3.715,
+   "Télémètre avant en panne : 0,10 m/s au plus"
+  ],
+  [
+   6.78,
+   "Marche arrière : vitesse normale"
+  ]
+ ],
+ "temps_reel": [
+  1.0,
+  0.998
+ ],
+ "titre": "Panne d'un télémètre de couronne",
+ "monde": "banc",
+ "procedure": "Le télémètre avant est en panne : la vitesse vers l'avant est limitée, pas vers l'arrière.",
+ "verdict": "CONFORME",
+ "erreur": null,
+ "date": "2026-12-31 17:10"
+}

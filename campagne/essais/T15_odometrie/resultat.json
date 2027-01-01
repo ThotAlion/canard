@@ -1,0 +1,64 @@
+{
+ "criteres": [
+  {
+   "exigence": "CTL-006",
+   "description": "Erreur de position maximale",
+   "valeur": 0.0744,
+   "operateur": "<=",
+   "limite": 5,
+   "unite": "% de la distance",
+   "ok": true
+  },
+  {
+   "exigence": "CTL-006",
+   "description": "Dérive de cap maximale",
+   "valeur": 0.0096,
+   "operateur": "<=",
+   "limite": 1,
+   "unite": "°/m",
+   "ok": true
+  }
+ ],
+ "mesures": {
+  "erreur_position_pct": [
+   0.0721831774717234,
+   0.07097522541307796,
+   0.07438973372986939,
+   0.07061220375639204
+  ],
+  "erreur_cap_deg_par_m": [
+   0.007773061122767727,
+   0.004933003290837122,
+   0.009611443065149826,
+   0.00852260690225332
+  ]
+ },
+ "notes": [
+  [
+   1.24,
+   "2 m en ligne droite, robot orienté à 0°"
+  ],
+  [
+   12.4,
+   "2 m en ligne droite, robot orienté à 90°"
+  ],
+  [
+   23.58,
+   "2 m en ligne droite, robot orienté à 180°"
+  ],
+  [
+   34.75,
+   "2 m en ligne droite, robot orienté à 270°"
+  ]
+ ],
+ "temps_reel": [
+  1.0,
+  0.996
+ ],
+ "titre": "Précision de l'odométrie sur 2 m",
+ "monde": "banc",
+ "procedure": "Quatre lignes droites de 2 m, sous quatre caps différents : comparaison de l'odométrie et de la pose vraie.",
+ "verdict": "CONFORME",
+ "erreur": null,
+ "date": "2026-12-31 16:34"
+}
